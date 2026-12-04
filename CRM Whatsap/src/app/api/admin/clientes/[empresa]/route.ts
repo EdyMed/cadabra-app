@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { PLANES } from "@/lib/plan";
 import { getTenant } from "@/lib/tenant";
 import { cambiarPlan, setActivo } from "@/lib/admin";
 
-const PLANES_VALIDOS = ["Conversa", "Convierte", "Controla"];
+const PLANES_VALIDOS: string[] = PLANES;
 
 export async function PATCH(req: NextRequest, { params }: { params: { empresa: string } }) {
   const tenant = await getTenant();

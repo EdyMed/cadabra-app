@@ -1,17 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getTenant } from "@/lib/tenant";
 import { getWabaDeTenant, listarPlantillas, crearPlantilla, variablesDe, MetaError } from "@/lib/whatsapp";
+import { esDeveloper } from "@/lib/plan";
 
 const SIN_WABA =
   "Tu número de WhatsApp aún no está conectado para gestionar plantillas. Escríbenos y lo activamos.";
 
-export async function GET() {
+// Plan Developer: ?linea=<phone_number_id> (GET) o "linea" en el cuerpo (POST) elige el cliente: cada uno tiene
+// su propia cuenta de WhatsApp y sus propias plantillas.
+const SIN_CLIENTE = "Elige el cliente: cada uno tiene sus propias plantillas en su cuenta de WhatsApp.";
+
+function sinCuenta(linea: string | null) {
+  return NextResponse.json({ error: linea ? SIN_WABA : SIN_CLIENTE }, { status: 409 });
+}
+
+export async function GET(req: NextRequest) {
   const tenant = await getTenant();
   if (!tenant) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+  const linea = req.nextUrl.searchParams.get("linea");
 
   try {
-    const cfg = await getWabaDeTenant(tenant);
-    if (!cfg) return NextResponse.json({ error: SIN_WABA }, { status: 409 });
+    const cfg = await getWabaDeTenant(tenant, linea);
+    if (!cfg) return esDeveloper(tenant) ? sinCuenta(linea) : NextResponse.json({ error: SIN_WABA }, { status: 409 });
     const plantillas = await listarPlantillas(cfg);
     return NextResponse.json({ plantillas });
   } catch (e) {
@@ -70,9 +80,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Falta un valor de ejemplo para cada variable." }, { status: 400 });
   }
 
+  const linea = body?.linea ? String(body.linea) : null;
   try {
-    const cfg = await getWabaDeTenant(tenant);
-    if (!cfg) return NextResponse.json({ error: SIN_WABA }, { status: 409 });
+    const cfg = await getWabaDeTenant(tenant, linea);
+    if (!cfg) return esDeveloper(tenant) ? sinCuenta(linea) : NextResponse.json({ error: SIN_WABA }, { status: 409 });
     const creada = await crearPlantilla(cfg, {
       name,
       category,

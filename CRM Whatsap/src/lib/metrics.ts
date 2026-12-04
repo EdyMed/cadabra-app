@@ -306,6 +306,30 @@ export async function getMensajes(empresa: number, phoneNumber: string): Promise
   );
 }
 
+// ── Plan Developer: historial POR LÍNEA (un número por cliente del developer) ─────────────────────────────────
+// Vive en platform.conversations/messages (lo escribe la plataforma). dashboard_ro solo puede leerlo a través de
+// dos funciones que aíslan por empresa (migración 0004 + sql/13_developers.sql). `empresa` siempre es la de la
+// sesión; la línea se valida antes contra developer_lineas de esa empresa.
+
+// Conversaciones de un número: las mismas filas de getConversaciones, solo de los contactos que le escribieron.
+export async function getConversacionesLinea(empresa: number, phoneNumberId: string): Promise<ConversacionRow[]> {
+  const [todas, contactos] = await Promise.all([
+    getConversaciones(empresa),
+    q<{ contacto: string }>(`SELECT contacto FROM platform.contactos_linea($1, $2)`, [empresa, phoneNumberId]),
+  ]);
+  const deLaLinea = new Set(contactos.map((c) => c.contacto));
+  return todas.filter((c) => deLaLinea.has(c.phone_number));
+}
+
+// Hilo de un contacto en UN número (si le escribió a dos clientes del developer, no se mezclan).
+export async function getMensajesLinea(empresa: number, phoneNumberId: string, phoneNumber: string): Promise<MensajeRow[]> {
+  return q<MensajeRow>(
+    `SELECT rol AS role, COALESCE(contenido, '') AS content, creado_en::text AS created_at
+       FROM platform.mensajes_linea($1, $2, $3)`,
+    [empresa, phoneNumberId, phoneNumber]
+  );
+}
+
 export type VendedorLista = {
   id: number;
   nombre: string;

@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { PLANES } from "@/lib/plan";
 import { getTenant } from "@/lib/tenant";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { listarClientes, crearTenant, siguienteEmpresaId } from "@/lib/admin";
 import { enviarEmailBienvenida } from "@/lib/email";
 import { randomBytes } from "crypto";
 
-const PLANES_VALIDOS = ["Conversa", "Convierte", "Controla"];
+const PLANES_VALIDOS: string[] = PLANES;
 // Formato chileno E.164 sin '+': 56 + 9 dígitos (ej. 56912345678).
 const WHATSAPP_REGEX = /^56\d{9}$/;
 // WhatsApp visible del bot (formato chileno, distinto del phone_number_id de Meta).

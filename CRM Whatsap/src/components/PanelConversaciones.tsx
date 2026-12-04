@@ -31,12 +31,20 @@ function iniciales(texto: string) {
   return partes.map((p) => p.charAt(0).toUpperCase()).join("");
 }
 
+export type LineaFiltro = { phoneNumberId: string; nombreCliente: string };
+
 export default function PanelConversaciones({
   conversaciones: inicial,
   asistente,
+  lineas,
+  soloLectura = false,
 }: {
   conversaciones: ConversacionRow[];
   asistente: string;
+  // Plan Developer: un número por cliente → filtro "Cliente". Sin lineas, el panel se ve como siempre.
+  lineas?: LineaFiltro[];
+  // Plan Developer: responde el sistema del developer, no el bot ni un vendedor desde aquí.
+  soloLectura?: boolean;
 }) {
   // La lista llega del servidor al cargar, pero el sondeo la refresca: así el
   // punto de "espera vendedor" se apaga solo cuando alguien responde.
@@ -52,6 +60,8 @@ export default function PanelConversaciones({
   // El estado del bot que llega del servidor no se refresca al alternarlo, así
   // que se guarda aquí lo que el vendedor acaba de cambiar.
   const [botLocal, setBotLocal] = useState<Record<string, boolean>>({});
+  const [linea, setLinea] = useState("");   // "" = todos los números
+  const filtroLinea = linea ? `?linea=${encodeURIComponent(linea)}` : "";
 
   // Scroll del chat: al abrir una conversación (o enviar) se baja al último mensaje. Cuando llega uno nuevo
   // por el sondeo, solo se baja si el vendedor ya estaba abajo (no lo saca de lo que está leyendo más arriba).
@@ -93,7 +103,7 @@ export default function PanelConversaciones({
     setSeleccionado(phone);
     setCargando(true);
     try {
-      const res = await fetch(apiUrl(`/api/conversaciones/${encodeURIComponent(phone)}`));
+      const res = await fetch(apiUrl(`/api/conversaciones/${encodeURIComponent(phone)}${filtroLinea}`));
       const data = await res.json();
       setMensajes(data.mensajes ?? []);
     } finally {
@@ -113,14 +123,14 @@ export default function PanelConversaciones({
     const t = setInterval(async () => {
       try {
         if (seleccionado) {
-          const res = await fetch(apiUrl(`/api/conversaciones/${encodeURIComponent(seleccionado)}`));
+          const res = await fetch(apiUrl(`/api/conversaciones/${encodeURIComponent(seleccionado)}${filtroLinea}`));
           const data = await res.json();
           setMensajes((prev) => {
             const nuevos: MensajeRow[] = data.mensajes ?? [];
             return nuevos.length === prev.length ? prev : nuevos;
           });
         }
-        const resL = await fetch(apiUrl("/api/conversaciones"));
+        const resL = await fetch(apiUrl(`/api/conversaciones${filtroLinea}`));
         const dataL = await resL.json();
         if (Array.isArray(dataL.conversaciones)) setConversaciones(dataL.conversaciones);
       } catch {
@@ -128,7 +138,22 @@ export default function PanelConversaciones({
       }
     }, 10000);
     return () => clearInterval(t);
-  }, [seleccionado]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seleccionado, linea]);
+
+  // Cambiar de cliente: lista de ese número y sin conversación abierta (el mismo contacto puede estar en dos).
+  async function cambiarLinea(nueva: string) {
+    setLinea(nueva);
+    setSeleccionado(null);
+    setMensajes([]);
+    try {
+      const r = await fetch(apiUrl(`/api/conversaciones${nueva ? `?linea=${encodeURIComponent(nueva)}` : ""}`));
+      const d = await r.json();
+      if (Array.isArray(d.conversaciones)) setConversaciones(d.conversaciones);
+    } catch {
+      // el sondeo lo recoge al próximo tick
+    }
+  }
 
   async function alternarBot() {
     if (!actual) return;
@@ -172,7 +197,7 @@ export default function PanelConversaciones({
       await abrir(actual.phone_number);
       // Refresca la lista ya: el lead acaba de salir de "Requiere Vendedor".
       try {
-        const rl = await fetch(apiUrl("/api/conversaciones"));
+        const rl = await fetch(apiUrl(`/api/conversaciones${filtroLinea}`));
         const dl = await rl.json();
         if (Array.isArray(dl.conversaciones)) setConversaciones(dl.conversaciones);
       } catch {
@@ -185,7 +210,17 @@ export default function PanelConversaciones({
     }
   }
 
-  if (conversaciones.length === 0) {
+  const selectorLinea = lineas && lineas.length > 0 && (
+    <select className="campo cursor-pointer" value={linea} onChange={(e) => cambiarLinea(e.target.value)}
+      aria-label="Cliente">
+      <option value="">Todos los clientes</option>
+      {lineas.map((l) => (
+        <option key={l.phoneNumberId} value={l.phoneNumberId}>{l.nombreCliente}</option>
+      ))}
+    </select>
+  );
+
+  if (conversaciones.length === 0 && !linea) {
     return (
       <div className="panel px-8 py-14 text-center">
         <p className="text-tinta text-[13px] font-medium">No tienes conversaciones todavía.</p>
@@ -201,6 +236,7 @@ export default function PanelConversaciones({
       {/* Bandeja */}
       <div className="panel flex flex-col overflow-hidden" style={{ height: 680 }}>
         <div className="p-2.5 border-b flex flex-col gap-2" style={{ borderColor: "var(--linea)" }}>
+          {selectorLinea}
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -288,6 +324,7 @@ export default function PanelConversaciones({
                 {actual.nombre ? ` · ${actual.nombre}` : ""}
               </div>
             </div>
+            {!soloLectura && (
             <button
               onClick={alternarBot}
               disabled={cambiandoBot}
@@ -311,6 +348,7 @@ export default function PanelConversaciones({
                 ? "Bot apagado · activar"
                 : "Bot activo · apagar"}
             </button>
+            )}
           </div>
         )}
 
@@ -358,7 +396,13 @@ export default function PanelConversaciones({
           )}
         </div>
 
-        {actual && (
+        {actual && soloLectura && (
+          <p className="flex-shrink-0 border-t px-3 py-2 text-[11.5px] text-tinta-3" style={{ borderColor: "var(--linea)" }}>
+            Las respuestas las envía tu sistema por la API de Cadabra.
+          </p>
+        )}
+
+        {actual && !soloLectura && (
           <div
             className="flex-shrink-0 border-t p-2.5"
             style={{ borderColor: "var(--linea)", background: "var(--card-2)" }}

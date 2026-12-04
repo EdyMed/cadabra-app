@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PLANES as PLANES_TODOS } from "@/lib/plan";
 import Link from "next/link";
 import type { ClienteAdmin, LineaWhatsapp } from "@/lib/admin";
 import { apiUrl } from "@/lib/api";
@@ -10,7 +11,7 @@ const PHONE_NUMBER_ID_REGEX = /^\d{6,20}$/;
 // WhatsApp visible del bot (número real que ve el cliente), formato chileno.
 const WHATSAPP_DISPLAY_REGEX = /^569\d{8}$/;
 
-const PLANES = ["Conversa", "Convierte", "Controla"];
+const PLANES: string[] = PLANES_TODOS;
 
 function formatFecha(fecha: string) {
   return new Date(fecha).toLocaleDateString("es-CL", { day: "2-digit", month: "short", year: "numeric" });

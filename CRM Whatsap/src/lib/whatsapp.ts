@@ -58,7 +58,15 @@ async function numerosDeWaba(cfg: WabaConfig): Promise<Set<string>> {
  * Un cliente solo accede si el número de SU empresa pertenece a la WABA; así
  * ninguna empresa ve ni crea plantillas en la cuenta de otra.
  */
-export async function getWabaDeTenant(tenant: Tenant): Promise<WabaConfig | null> {
+export async function getWabaDeTenant(tenant: Tenant, lineaDeveloper?: string | null): Promise<WabaConfig | null> {
+  // 0) Plan Developer: cada cliente tiene SU cuenta de Meta → la del cliente elegido (nunca la de Cadabra).
+  if (lineaDeveloper) {
+    if (!/^\d{5,25}$/.test(lineaDeveloper)) return null;
+    const { getTokenLineaDeveloper } = await import("@/lib/conexionWhatsapp");
+    return getTokenLineaDeveloper(tenant.empresa, lineaDeveloper).catch(() => null);
+  }
+  if (tenant.plan === "Developer" && !tenant.isAdmin) return null;   // sin cliente elegido no hay cuenta que usar
+
   // 1) La WABA propia que la empresa conectó con Embedded Signup.
   try {
     // Import dinámico: conexionWhatsapp importa este módulo (evita el ciclo).

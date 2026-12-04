@@ -51,7 +51,13 @@ function Burbuja({ header, body, footer }: { header?: string; body: string; foot
   );
 }
 
-export default function PanelPlantillas() {
+type LineaCliente = { phoneNumberId: string; nombreCliente: string };
+
+export default function PanelPlantillas({ lineas }: { lineas?: LineaCliente[] } = {}) {
+  // Plan Developer: cliente elegido (cada uno tiene sus propias plantillas). Sin `lineas`, se ve como siempre.
+  const [linea, setLinea] = useState<string>(lineas?.[0]?.phoneNumberId ?? "");
+  const conCliente = lineas !== undefined;
+  const filtro = conCliente && linea ? `?linea=${encodeURIComponent(linea)}` : "";
   const [plantillas, setPlantillas] = useState<Plantilla[] | null>(null);
   const [errorLista, setErrorLista] = useState<string | null>(null);
   const [actualizando, setActualizando] = useState(false);
@@ -78,7 +84,7 @@ export default function PanelPlantillas() {
   async function cargar() {
     setActualizando(true);
     try {
-      const res = await fetch(apiUrl("/api/plantillas"), { cache: "no-store" });
+      const res = await fetch(apiUrl(`/api/plantillas${filtro}`), { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "No se pudieron cargar las plantillas.");
       setPlantillas(data.plantillas);
@@ -91,8 +97,10 @@ export default function PanelPlantillas() {
   }
 
   useEffect(() => {
+    setPlantillas(null);
     cargar();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linea]);
 
   function insertarVariable() {
     const siguiente = vars.length + 1;
@@ -116,6 +124,7 @@ export default function PanelPlantillas() {
           body: cuerpo,
           footer,
           ejemplos: vars.map((_, i) => ejemplos[i] ?? ""),
+          ...(conCliente && linea ? { linea } : {}),
         }),
       });
       const data = await res.json();
@@ -137,7 +146,18 @@ export default function PanelPlantillas() {
   const puedeEnviar =
     !!nombre && !!cuerpo.trim() && vars.every((_, i) => (ejemplos[i] ?? "").trim()) && !enviando;
 
-  return (
+  if (conCliente && lineas.length === 0) {
+    return (
+      <div className="panel px-8 py-14 text-center">
+        <p className="text-tinta text-[13px] font-medium">Aún no conectas el WhatsApp de ningún cliente.</p>
+        <p className="text-tinta-3 text-[12px] mt-1">Conéctalo en Desarrolladores y aquí podrás crear sus plantillas.</p>
+      </div>
+    );
+  }
+
+  const nombreCliente = lineas?.find((l) => l.phoneNumberId === linea)?.nombreCliente;
+
+  const grilla = (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-start">
       {/* Formulario */}
       <form onSubmit={crear} className="panel p-4 flex flex-col gap-3.5">
@@ -298,6 +318,25 @@ export default function PanelPlantillas() {
           </div>
         )}
       </div>
+    </div>
+  );
+
+  if (!conCliente) return grilla;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="panel p-3 flex flex-wrap items-center gap-3">
+        <span className="eyebrow">Cliente</span>
+        <select className="campo w-auto cursor-pointer" value={linea} onChange={(e) => setLinea(e.target.value)}>
+          {lineas!.map((l) => (
+            <option key={l.phoneNumberId} value={l.phoneNumberId}>{l.nombreCliente}</option>
+          ))}
+        </select>
+        <span className="text-[11.5px] text-tinta-3">
+          Las plantillas se crean en la cuenta de WhatsApp de {nombreCliente ?? "este cliente"} y solo sirven para sus números.
+        </span>
+      </div>
+      {grilla}
     </div>
   );
 }

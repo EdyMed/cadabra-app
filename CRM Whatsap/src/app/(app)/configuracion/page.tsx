@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTenant } from "@/lib/tenant";
 import { getVendedoresLista, getConsumoPlan } from "@/lib/metrics";
@@ -14,13 +15,15 @@ export default async function ConfiguracionPage() {
   if (!tenant) redirect("/login");
 
   const mostrarVendedores = puedeVer(tenant, "vendedores_config");
+  // Developer: sus números (uno por cliente) se conectan en Desarrolladores; aquí no aplica "una empresa = una línea".
+  const whatsappUnico = tenant.isAdmin || puedeVer(tenant, "whatsapp_unico");
 
   const [vendedores, consumo, cuentaWhatsapp, lineaActiva] = await Promise.all([
     mostrarVendedores ? getVendedoresLista(tenant.empresa) : Promise.resolve([]),
     getConsumoPlan(tenant.empresa),
     // Si la tabla aún no existe o la BD falla, la sección se muestra sin conexión.
-    getCuentaWhatsapp(tenant.empresa).catch(() => null),
-    getLineaActiva(tenant.empresa).catch(() => null),
+    whatsappUnico ? getCuentaWhatsapp(tenant.empresa).catch(() => null) : Promise.resolve(null),
+    whatsappUnico ? getLineaActiva(tenant.empresa).catch(() => null) : Promise.resolve(null),
   ]);
 
   return (
@@ -31,7 +34,18 @@ export default async function ConfiguracionPage() {
       </div>
       <div className="flex flex-col gap-4">
         <DatosEmpresa nombreInicial={tenant.nombreEmpresa} consumo={consumo} />
-        <ConectarWhatsapp cuenta={cuentaWhatsapp} lineaActiva={lineaActiva} nombreEmpresa={tenant.nombreEmpresa} />
+        {whatsappUnico ? (
+          <ConectarWhatsapp cuenta={cuentaWhatsapp} lineaActiva={lineaActiva} nombreEmpresa={tenant.nombreEmpresa} />
+        ) : (
+          <div className="panel p-4">
+            <h2 className="font-semibold text-[12.5px] text-tinta">WhatsApp</h2>
+            <p className="text-[12px] text-tinta-2 mt-0.5">
+              Los números de tus clientes se conectan en{" "}
+              <Link href="/desarrolladores" className="underline" style={{ color: "var(--verde)" }}>Desarrolladores</Link>,
+              uno por cliente. Puedes conectarlos tú o mandarle a tu cliente un enlace de invitación.
+            </p>
+          </div>
+        )}
         {mostrarVendedores && (
           <GestionVendedores
             vendedores={vendedores}

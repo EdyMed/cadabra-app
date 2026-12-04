@@ -13,6 +13,7 @@ const ICONOS: Record<string, React.ReactNode> = {
   oportunidades: <><rect x="3.5" y="4.5" width="4" height="11" rx="1" /><rect x="9" y="4.5" width="4" height="7" rx="1" /><rect x="14.5" y="4.5" width="2.5" height="9" rx="1" /></>,
   agenda: <><rect x="3.5" y="5" width="13" height="11" rx="1.6" /><path d="M3.5 8.5h13M7 3.5v3M13 3.5v3" /></>,
   plantillas: <><rect x="4" y="3.5" width="12" height="13" rx="1.6" /><path d="M7 7.5h6M7 10.5h6M7 13.5h3.5" /></>,
+  desarrolladores: <><path d="M7.5 6 3.5 10l4 4M12.5 6l4 4-4 4" /></>,
   agente: <><rect x="4.5" y="7" width="11" height="8" rx="2.2" /><path d="M10 7V4.5M7.5 11h.01M12.5 11h.01" /></>,
   configuracion: <><circle cx="10" cy="10" r="2.4" /><path d="M10 3.6v1.8M10 14.6v1.8M16.4 10h-1.8M5.4 10H3.6M14.5 5.5l-1.3 1.3M6.8 13.2l-1.3 1.3M14.5 14.5l-1.3-1.3M6.8 6.8 5.5 5.5" /></>,
   empresas: <><path d="M4 16.5V6.2l5-2v12.3" /><path d="M9 16.5V8.4l6.5 1.8v6.3" /><path d="M3 16.5h14" /></>,
@@ -52,7 +53,8 @@ const GESTIONAR: Item[] = [
 ];
 
 const SISTEMA: Item[] = [
-  { href: "/preguntale", label: "Agente IA", icono: "agente" },
+  { href: "/preguntale", label: "Agente IA", icono: "agente", modulo: "agente_ia" },
+  { href: "/desarrolladores", label: "Desarrolladores", icono: "desarrolladores", modulo: "desarrolladores" },
   { href: "/configuracion", label: "Configuración", icono: "configuracion" },
 ];
 

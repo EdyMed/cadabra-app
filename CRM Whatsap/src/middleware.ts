@@ -31,7 +31,9 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const esPublica = path === "/login" || path === "/reset-password" || path.startsWith("/auth");
+  // /conectar/[token]: invitación para que el cliente de un developer conecte su WhatsApp (sin cuenta en el panel).
+  const esPublica =
+    path === "/login" || path === "/reset-password" || path.startsWith("/auth") || path.startsWith("/conectar/");
 
   // Sin sesión y ruta privada -> a /login
   if (!user && !esPublica) {
