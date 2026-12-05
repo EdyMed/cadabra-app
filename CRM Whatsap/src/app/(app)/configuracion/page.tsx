@@ -53,7 +53,7 @@ export default async function ConfiguracionPage() {
             <h2 className="font-semibold text-[12.5px] text-tinta">WhatsApp</h2>
             <p className="text-[12px] text-tinta-2 mt-0.5">
               Los números de tus clientes se conectan en{" "}
-              <Link href="/desarrolladores" className="underline" style={{ color: "var(--verde)" }}>Plataforma</Link>,
+              <Link href="/desarrolladores" className="underline" style={{ color: "var(--verde)" }}>Desarrolladores</Link>,
               uno por cliente. Puedes conectarlos tú o mandarle a tu cliente un enlace de invitación.
             </p>
           </div>

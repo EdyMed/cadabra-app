@@ -25,7 +25,7 @@ export default async function DesarrolladoresPage() {
   return (
     <main className="px-5 py-5 max-w-[1400px] aparecer">
       <div className="mb-4">
-        <h1 className="titulo-pagina">Plataforma</h1>
+        <h1 className="titulo-pagina">Desarrolladores</h1>
         <p className="text-tinta-2 text-[12px] mt-0.5">
           Los WhatsApp de tus clientes, conectados a tu propio sistema. Un número por cliente.
         </p>

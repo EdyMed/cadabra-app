@@ -54,7 +54,7 @@ const GESTIONAR: Item[] = [
 
 const SISTEMA: Item[] = [
   { href: "/preguntale", label: "Agente IA", icono: "agente", modulo: "agente_ia" },
-  { href: "/desarrolladores", label: "Plataforma", icono: "desarrolladores", modulo: "desarrolladores" },
+  { href: "/desarrolladores", label: "Desarrolladores", icono: "desarrolladores", modulo: "desarrolladores" },
   { href: "/configuracion", label: "Configuración", icono: "configuracion" },
 ];
 
