@@ -150,7 +150,7 @@ export default function PanelPlantillas({ lineas }: { lineas?: LineaCliente[] } 
     return (
       <div className="panel px-8 py-14 text-center">
         <p className="text-tinta text-[13px] font-medium">Aún no conectas el WhatsApp de ningún cliente.</p>
-        <p className="text-tinta-3 text-[12px] mt-1">Conéctalo en Desarrolladores y aquí podrás crear sus plantillas.</p>
+        <p className="text-tinta-3 text-[12px] mt-1">Conéctalo en Plataforma y aquí podrás crear sus plantillas.</p>
       </div>
     );
   }

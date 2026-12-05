@@ -7,9 +7,11 @@ import { apiUrl } from "@/lib/api";
 export default function DatosEmpresa({
   nombreInicial,
   consumo,
+  planDeveloper,
 }: {
   nombreInicial: string;
   consumo: ConsumoPlan | null;
+  planDeveloper?: React.ReactNode; // plan Developer: precio y consumo por número (components/PlanDeveloper)
 }) {
   const [nombre, setNombre] = useState(nombreInicial);
   const [editando, setEditando] = useState(false);
@@ -93,6 +95,12 @@ export default function DatosEmpresa({
       </div>
 
       {/* Plan */}
+      {planDeveloper ? (
+        <div className="panel p-4">
+          <h2 className="font-semibold text-[12.5px] text-tinta mb-3.5">Tu plan</h2>
+          {planDeveloper}
+        </div>
+      ) : (
       <div className="panel p-4">
         <h2 className="font-semibold text-[12.5px] text-tinta">Tu plan</h2>
         <p className="text-[12px] text-tinta-3 mt-0.5 mb-3.5">Mensajes enviados este mes.</p>
@@ -126,6 +134,7 @@ export default function DatosEmpresa({
           <p className="text-tinta-3 text-[12px]">Aún no hay consumo registrado este mes.</p>
         )}
       </div>
+      )}
     </div>
   );
 }

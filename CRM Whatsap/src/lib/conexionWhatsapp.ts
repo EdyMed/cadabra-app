@@ -306,7 +306,8 @@ async function registrarEnPlataforma(
   empresa: number,
   nombreEmpresa: string,
   phoneNumberId: string,
-  motor?: "webhook"
+  motor?: "webhook",
+  cliente?: { id: string; id_externo: string | null; nombre: string; numero: string | null }
 ): Promise<string | null> {
   const clave = process.env.PLATAFORMA_ADMIN_CLAVE;
   if (!clave) return null;
@@ -315,7 +316,7 @@ async function registrarEnPlataforma(
     const res = await fetch(`${base}/v1/lineas`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Cadabra-Admin": clave },
-      body: JSON.stringify({ empresa, phone_number_id: phoneNumberId, nombre_empresa: nombreEmpresa, ...(motor ? { motor } : {}) }),
+      body: JSON.stringify({ empresa, phone_number_id: phoneNumberId, nombre_empresa: nombreEmpresa, ...(motor ? { motor } : {}), ...(cliente ? { cliente } : {}) }),
       cache: "no-store",
       signal: AbortSignal.timeout(25_000),
     });
@@ -348,13 +349,18 @@ export type LineaDeveloper = {
   ultimoError: string | null;
   porInvitacion: boolean;
   conectadoEn: string;
+  clienteId: string | null;
+  idExterno: string | null; // el ID del cliente en el sistema del developer (si lo creó por API)
 };
 
 export async function getLineasDeveloper(empresa: number): Promise<LineaDeveloper[]> {
   const res = await whatsappPool.query(
-    `SELECT phone_number_id, nombre_cliente, display_phone, verified_name, modo, estado, ultimo_error,
-            invitacion_id IS NOT NULL AS por_invitacion, conectado_en::text AS conectado_en
-       FROM public.developer_lineas WHERE empresa = $1 ORDER BY nombre_cliente`,
+    `SELECT l.phone_number_id, l.nombre_cliente, l.display_phone, l.verified_name, l.modo, l.estado, l.ultimo_error,
+            l.invitacion_id IS NOT NULL AS por_invitacion, l.conectado_en::text AS conectado_en,
+            l.cliente_id, c.id_externo
+       FROM public.developer_lineas l
+       LEFT JOIN public.developer_clientes c ON c.id = l.cliente_id AND c.empresa = l.empresa
+      WHERE l.empresa = $1 ORDER BY l.nombre_cliente`,
     [empresa]
   );
   return res.rows.map((r) => ({
@@ -367,6 +373,8 @@ export async function getLineasDeveloper(empresa: number): Promise<LineaDevelope
     ultimoError: r.ultimo_error,
     porInvitacion: r.por_invitacion,
     conectadoEn: r.conectado_en,
+    clienteId: r.cliente_id ?? null,
+    idExterno: r.id_externo ?? null,
   }));
 }
 
@@ -409,11 +417,14 @@ export async function conectarLineaDeveloper(params: {
 
   const p = await prepararNumero(code, wabaId, phoneNumberId, coexistencia, avisos);
 
+  // Cliente del developer dueño del número (developer_clientes, sql/14): el de la invitación (creado por API o
+  // desde el panel), o el que ya tenía el número; si no hay ninguno, se crea con el nombre escrito.
+  let clienteDev: { id: string; id_externo: string | null; nombre: string } | null = null;
   const cliente = await whatsappPool.connect();
   try {
     await cliente.query("BEGIN");
     const previa = await cliente.query(
-      `SELECT empresa FROM public.developer_lineas WHERE phone_number_id = $1 FOR UPDATE`,
+      `SELECT empresa, cliente_id FROM public.developer_lineas WHERE phone_number_id = $1 FOR UPDATE`,
       [phoneNumberId]
     );
     if (previa.rows.length && previa.rows[0].empresa !== empresa) {
@@ -439,14 +450,40 @@ export async function conectarLineaDeveloper(params: {
         avisos.length ? avisos.join(" | ") : null, authUserId, params.invitacionId ?? null,
       ]
     );
+    let clienteId: string | null = previa.rows[0]?.cliente_id ?? null;
     if (params.invitacionId) {
       const usada = await cliente.query(
         `UPDATE public.developer_invitaciones SET usado_en = now(), phone_number_id = $2
-          WHERE id = $1 AND usado_en IS NULL AND expira_en > now()`,
+          WHERE id = $1 AND usado_en IS NULL AND expira_en > now() RETURNING cliente_id`,
         [params.invitacionId, phoneNumberId]
       );
       if (!usada.rowCount) throw new Error("Esta invitación ya se usó o venció.");
+      clienteId = usada.rows[0].cliente_id ?? clienteId;
     }
+    if (!clienteId) {
+      const nuevo = await cliente.query(
+        `INSERT INTO public.developer_clientes (empresa, nombre) VALUES ($1, $2) RETURNING id`,
+        [empresa, nombreCliente]
+      );
+      clienteId = nuevo.rows[0].id;
+    }
+    // Un número pertenece a un solo cliente: si antes era de otro cliente de esta empresa, se le quita.
+    await cliente.query(
+      `UPDATE public.developer_clientes SET phone_number_id = NULL
+        WHERE empresa = $1 AND phone_number_id = $2 AND id <> $3`,
+      [empresa, phoneNumberId, clienteId]
+    );
+    const dueño = await cliente.query(
+      `UPDATE public.developer_clientes SET phone_number_id = $3, conectado_en = now()
+        WHERE empresa = $1 AND id = $2 RETURNING id, id_externo, nombre`,
+      [empresa, clienteId, phoneNumberId]
+    );
+    if (!dueño.rowCount) throw new Error("No se encontró el cliente de esta invitación.");
+    clienteDev = dueño.rows[0];
+    await cliente.query(
+      `UPDATE public.developer_lineas SET cliente_id = $3 WHERE empresa = $1 AND phone_number_id = $2`,
+      [empresa, phoneNumberId, clienteId]
+    );
     await cliente.query("COMMIT");
   } catch (e) {
     await cliente.query("ROLLBACK").catch(() => {});
@@ -455,7 +492,11 @@ export async function conectarLineaDeveloper(params: {
     cliente.release();
   }
 
-  const nota = await registrarEnPlataforma(empresa, nombreEmpresa, phoneNumberId, "webhook");
+  // La plataforma avisa "cliente.conectado" al webhook del developer con estos datos.
+  const nota = await registrarEnPlataforma(
+    empresa, nombreEmpresa, phoneNumberId, "webhook",
+    clienteDev ? { ...clienteDev, numero: p.display ?? null } : undefined
+  );
   if (nota) {
     avisos.push(nota.replace("atendida por el motor anterior", "sin conexión a tu sistema"));
     await whatsappPool.query(

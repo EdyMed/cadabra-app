@@ -10,7 +10,9 @@ import type { InvitacionPendiente, LineaDeveloper } from "@/lib/conexionWhatsapp
 // Plan Developer: los números de los clientes del developer. Dos formas de sumar uno:
 //   - "Conectar yo": el developer abre la ventana de Meta (necesita el Facebook del dueño del número);
 //   - "Crear enlace": se lo manda a su cliente, que conecta su WhatsApp desde su propio Facebook.
+//   - por API: su sistema crea el cliente (POST /v1/clientes) y pide el enlace (POST /v1/clientes/{id}/enlace).
 // Cada número nuevo se SUMA a los anteriores (aquí no rige "una empresa = una línea").
+// Arriba de la tabla va el webhook de la CUENTA: recibe los mensajes de todos los números sin dirección propia.
 
 function fecha(f: string) {
   return new Date(f).toLocaleDateString("es-CL", { day: "2-digit", month: "short", year: "numeric" });
@@ -150,6 +152,15 @@ export default function PanelDesarrolladores({
         )}
       </div>
 
+      {/* Webhook de la cuenta: todos los clientes van a la misma dirección, salvo los que tengan una propia */}
+      <div className="panel p-4">
+        <h2 className="font-semibold text-[12.5px] text-tinta">Tu sistema (webhook de la cuenta)</h2>
+        <p className="text-[11.5px] text-tinta-3 mt-1 mb-2">
+          Una sola dirección para todos tus clientes: cada aviso trae el número y el cliente al que corresponde.
+        </p>
+        <WebhookLinea nombres={Object.fromEntries(lineas.map((l) => [l.phoneNumberId, l.nombreCliente]))} />
+      </div>
+
       {/* Números conectados */}
       <div className="panel p-4">
         <h2 className="font-semibold text-[12.5px] text-tinta">Números de tus clientes ({lineas.length})</h2>
@@ -180,6 +191,7 @@ export default function PanelDesarrolladores({
                         </button>
                       )}
                       {l.verifiedName && <div className="text-[11px] text-tinta-3">{l.verifiedName}</div>}
+                      {l.idExterno && <div className="text-[11px] text-tinta-3">Tu ID: {l.idExterno}</div>}
                     </td>
                     <td className="tnum">
                       {l.displayPhone ?? "—"}
@@ -199,7 +211,7 @@ export default function PanelDesarrolladores({
                     </td>
                     <td className="text-right">
                       <button className="btn-secundario" onClick={() => setAbierta(abierta === l.phoneNumberId ? null : l.phoneNumberId)}>
-                        {abierta === l.phoneNumberId ? "Cerrar" : "Tu sistema"}
+                        {abierta === l.phoneNumberId ? "Cerrar" : "Dirección propia"}
                       </button>
                     </td>
                   </tr>

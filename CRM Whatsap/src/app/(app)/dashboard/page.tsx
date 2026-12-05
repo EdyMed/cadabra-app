@@ -9,6 +9,7 @@ import {
   getCotizacionesSinCierre,
   getClientesFrios,
   getConsumoPlan,
+  getUsoLineasDeveloper,
   getValorAgente,
   getResumenMes,
   getPrimerMes,
@@ -20,7 +21,9 @@ import {
 } from "@/lib/metrics";
 import Link from "next/link";
 import ValorAgente from "@/components/ValorAgente";
-import { puedeVer } from "@/lib/plan";
+import { esDeveloper, puedeVer } from "@/lib/plan";
+import { getLineasDeveloper } from "@/lib/conexionWhatsapp";
+import PlanDeveloper from "@/components/PlanDeveloper";
 import KpiTile from "@/components/KpiTile";
 import Panel from "@/components/Panel";
 import ActividadChart from "@/components/ActividadChart";
@@ -53,6 +56,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   // Embudo, Vendedores, Alertas) es exclusivo Convierte+ — solo se consulta si
   // el plan lo incluye, para no gastar queries de más en Conversa.
   const dashboardCompleto = puedeVer(tenant, "dashboard_completo");
+  // Developer: el consumo es por número conectado (lib/precioDeveloper.ts), no el contador del agente.
+  const developer = esDeveloper(tenant);
 
   const [kpis, consumo, resumen, valor, valorPrev, primerMes, embudo, vendedores, actividad, atencion, cotizaciones, frios] = await Promise.all([
     getKpis(tenant.empresa),
@@ -69,6 +74,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
     dashboardCompleto ? getCotizacionesSinCierre(tenant.empresa) : Promise.resolve([]),
     dashboardCompleto ? getClientesFrios(tenant.empresa) : Promise.resolve([]),
   ]);
+  const [lineasDev, usoDev] = developer
+    ? await Promise.all([
+        getLineasDeveloper(tenant.empresa).catch(() => []),
+        getUsoLineasDeveloper(tenant.empresa, mes).catch(() => null),
+      ])
+    : [[], null];
 
   const pendientes = atencion.length + cotizaciones.length + frios.length;
 
@@ -156,9 +167,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
 
       {/* Consumo del plan del mes elegido — visible en los 3 planes */}
       <div className="mt-3">
-        <Panel title="Consumo de tu plan" sub={`Mensajes que envió el agente en ${mesTxt.toLowerCase()}`}>
-          <GaugeConsumo consumo={consumo} />
-        </Panel>
+        {developer ? (
+          <Panel title="Tu plan Developer" sub={`Mensajes enviados por número en ${mesTxt.toLowerCase()}`}>
+            <PlanDeveloper lineas={lineasDev} uso={usoDev} compacto />
+          </Panel>
+        ) : (
+          <Panel title="Consumo de tu plan" sub={`Mensajes que envió el agente en ${mesTxt.toLowerCase()}`}>
+            <GaugeConsumo consumo={consumo} />
+          </Panel>
+        )}
       </div>
 
       {dashboardCompleto && (

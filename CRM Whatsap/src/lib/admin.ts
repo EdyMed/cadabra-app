@@ -64,9 +64,10 @@ const LIMITES_PLAN: Record<string, number> = {
   Conversa: 3000,
   Convierte: 9000,
   Controla: 25000,
-  // Developer: el agente no responde (lo hace el sistema del developer); el contador de n8n no aplica.
-  // Provisional hasta definir precio del plan Developer.
-  Developer: 9000,
+  // Developer: el agente no responde (lo hace el sistema del developer), así que este contador del agente no
+  // aplica. Lo que incluye el plan es por NÚMERO conectado (5.000 enviados/mes c/u) y se muestra con
+  // platform.uso_lineas — ver lib/precioDeveloper.ts. Aquí queda el valor por número como referencia.
+  Developer: 5000,
 };
 
 // Cambia el plan de un cliente: actualiza dashboard_usuarios.plan y el límite del

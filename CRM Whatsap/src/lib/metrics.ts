@@ -330,6 +330,18 @@ export async function getMensajesLinea(empresa: number, phoneNumberId: string, p
   );
 }
 
+// Plan Developer: mensajes enviados y recibidos por número en el mes (hora Chile), para el consumo contra lo
+// incluido por número (lib/precioDeveloper.ts). Función platform.uso_lineas (migración 0005 de la plataforma).
+export type UsoLinea = { phoneNumberId: string; enviados: number; recibidos: number };
+
+export async function getUsoLineasDeveloper(empresa: number, mes?: string): Promise<UsoLinea[]> {
+  const rows = await q<{ phone_number_id: string; enviados: string; recibidos: string }>(
+    `SELECT phone_number_id, enviados, recibidos FROM platform.uso_lineas($1, $2)`,
+    [empresa, mes ?? mesActual()]
+  );
+  return rows.map((r) => ({ phoneNumberId: r.phone_number_id, enviados: Number(r.enviados), recibidos: Number(r.recibidos) }));
+}
+
 export type VendedorLista = {
   id: number;
   nombre: string;
