@@ -105,6 +105,8 @@ export default function PanelAdminClientes({ clientesIniciales }: { clientesInic
                       <option key={p} value={p}>{p}</option>
                     ))}
                   </select>
+                  {c.plan === "Developer" && <EstadoPrueba c={c} onCambiar={(prueba) =>
+                    actualizarCliente(c.empresa, { prueba, nombre_empresa: c.nombreEmpresa })} />}
                 </td>
                 <td style={{ minWidth: 132 }}>
                   {c.usadas !== null ? (
@@ -198,6 +200,37 @@ export default function PanelAdminClientes({ clientesIniciales }: { clientesInic
   );
 }
 
+// Plan Developer: prueba gratis (14 días, 1 número) o plan activo. La controla la plataforma.
+function EstadoPrueba({ c, onCambiar }: { c: ClienteAdmin; onCambiar: (prueba: boolean) => void }) {
+  const cuenta = c.cuentaDev;
+  if (!cuenta) return <div className="text-[11px] text-tinta-3 mt-1">Prueba: sin datos de la plataforma</div>;
+  const hasta = cuenta.prueba_hasta ? formatFecha(cuenta.prueba_hasta) : "";
+  const etiqueta =
+    cuenta.estado === "prueba" ? `Prueba · ${cuenta.dias_restantes} día(s) · hasta ${hasta}`
+    : cuenta.estado === "vencida" ? `Prueba vencida el ${hasta}` : "Plan activo";
+  const color =
+    cuenta.estado === "prueba" ? { background: "var(--alerta-bg)", color: "var(--tinta-2)" }
+    : cuenta.estado === "vencida" ? { background: "var(--rojo-bg)", color: "var(--rojo)" }
+    : { background: "var(--verde-claro)", color: "var(--verde)" };
+  return (
+    <div className="mt-1.5 flex flex-col items-start gap-1">
+      <span className="pildora text-[11px]" style={color}>{etiqueta}</span>
+      <div className="flex gap-2 text-[11px]">
+        {cuenta.estado !== "activa" && (
+          <button className="underline" style={{ color: "var(--verde)" }}
+            onClick={() => confirm(`¿Activar el plan pagado de ${c.nombreEmpresa}? Quita el plazo y el tope de 1 número.`) && onCambiar(false)}>
+            Activar plan
+          </button>
+        )}
+        <button className="underline text-tinta-3"
+          onClick={() => confirm(`¿Dar a ${c.nombreEmpresa} una prueba gratis de 14 días desde hoy, con 1 número?`) && onCambiar(true)}>
+          {cuenta.estado === "activa" ? "Dar prueba de 14 días" : "Reiniciar 14 días"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function ModalAlta({
   onClose,
   onCreado,
@@ -213,6 +246,7 @@ function ModalAlta({
   const [phoneNumberId, setPhoneNumberId] = useState("");
   const [whatsappDisplay, setWhatsappDisplay] = useState("");
   const [nombreAsistente, setNombreAsistente] = useState("");
+  const [prueba, setPrueba] = useState(true);   // solo plan Developer
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -238,10 +272,12 @@ function ModalAlta({
           phone_number_id: phoneNumberId || undefined,
           whatsapp_display: whatsappDisplay || undefined,
           nombre_asistente: nombreAsistente || undefined,
+          ...(plan === "Developer" ? { prueba } : {}),
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Error al crear el cliente");
+      if (data.aviso) alert(data.aviso);
       onCreado();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error al crear el cliente");
@@ -284,6 +320,12 @@ function ModalAlta({
               <option key={p} value={p}>{p}</option>
             ))}
           </select>
+          {plan === "Developer" && (
+            <label className="flex items-center gap-2 text-[12.5px] text-tinta-2 cursor-pointer">
+              <input type="checkbox" checked={prueba} onChange={(e) => setPrueba(e.target.checked)} />
+              Prueba gratis: 14 días y 1 número (después queda pausada hasta que actives el plan)
+            </label>
+          )}
           <div className="flex gap-2">
             <input
               value={vendedorNombre}

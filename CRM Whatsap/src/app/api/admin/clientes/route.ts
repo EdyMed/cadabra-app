@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { listarClientes, crearTenant, siguienteEmpresaId } from "@/lib/admin";
 import { enviarEmailBienvenida } from "@/lib/email";
 import { randomBytes } from "crypto";
+import { configurarPrueba } from "@/lib/cuentaDeveloper";
 
 const PLANES_VALIDOS: string[] = PLANES;
 // Formato chileno E.164 sin '+': 56 + 9 dígitos (ej. 56912345678).
@@ -112,5 +113,15 @@ export async function POST(req: NextRequest) {
     linkDefinirPassword: linkData.properties.action_link,
   });
 
-  return NextResponse.json({ ok: true, empresa, emailEnviado: enviado });
+  // Plan Developer: parte con la prueba gratis (14 días, 1 número) salvo que se pida lo contrario.
+  let aviso: string | undefined;
+  if (plan === "Developer" && body?.prueba !== false) {
+    try {
+      await configurarPrueba(empresa, nombreEmpresa, true);
+    } catch (e) {
+      aviso = `La empresa se creó, pero no se pudo iniciar la prueba gratis: ${e instanceof Error ? e.message : "error"}. Iníciala desde la tabla.`;
+    }
+  }
+
+  return NextResponse.json({ ok: true, empresa, emailEnviado: enviado, aviso });
 }

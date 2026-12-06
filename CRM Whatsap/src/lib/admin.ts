@@ -1,4 +1,5 @@
 import { adminPool } from "@/lib/db";
+import { getCuentaDeveloper, type CuentaDeveloper } from "@/lib/cuentaDeveloper";
 
 // Funciones de administración CROSS-TENANT (rol dashboard_admin). Cada función
 // asume que quien la llama YA verificó tenant.isAdmin === true — no repiten esa
@@ -15,6 +16,7 @@ export type ClienteAdmin = {
   usadas: number | null;
   limite: number | null;
   pctConsumo: number | null;
+  cuentaDev: CuentaDeveloper | null; // solo plan Developer: activa / prueba / vencida (desde la plataforma)
 };
 
 // Lista todos los tenants con su consumo del mes actual (para "Mis clientes").
@@ -30,7 +32,12 @@ export async function listarClientes(): Promise<ClienteAdmin[]> {
       WHERE u.is_admin = false
       ORDER BY u.created_at DESC`
   );
+  const developers = res.rows.filter((r) => r.plan === "Developer").map((r) => r.empresa as number);
+  const cuentas = new Map(
+    await Promise.all(developers.map(async (e) => [e, await getCuentaDeveloper(e).catch(() => null)] as const))
+  );
   return res.rows.map((r) => ({
+    cuentaDev: cuentas.get(r.empresa) ?? null,
     authUserId: r.auth_user_id,
     empresa: r.empresa,
     nombreEmpresa: r.nombre_empresa,

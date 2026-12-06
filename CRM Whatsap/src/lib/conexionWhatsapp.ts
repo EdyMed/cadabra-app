@@ -2,6 +2,7 @@ import { whatsappPool } from "@/lib/db";
 import { cifrar, descifrar } from "@/lib/cifrado";
 import { graph, GRAPH_VERSION, MetaError } from "@/lib/whatsapp";
 import { createHash, randomBytes, randomInt } from "node:crypto";
+import { CONTACTO_CADABRA, getCuentaDeveloper, motivoNoConectar } from "@/lib/cuentaDeveloper";
 
 // Embedded Signup: el cliente conecta SU cuenta de WhatsApp Business desde el
 // panel. Meta devuelve un código (canjeable una sola vez por un token del
@@ -414,6 +415,25 @@ export async function conectarLineaDeveloper(params: {
   if (ajena.rows.length) {
     throw new Error("Ese número ya está conectado a un agente de Cadabra. Escríbenos para traspasarlo.");
   }
+
+  // Un número ya conectado alguna vez en OTRA cuenta developer sigue siendo de esa cuenta (también evita repetir la
+  // prueba gratis con el mismo número y otro correo). Se revisa antes de tocar el número en Meta.
+  const deOtra = await whatsappPool.query(
+    `SELECT 1 FROM public.developer_lineas WHERE phone_number_id = $1 AND empresa <> $2`,
+    [phoneNumberId, empresa]
+  );
+  if (deOtra.rows.length) {
+    throw new Error(`Ese número ya se usó en otra cuenta de Cadabra. Escríbenos al ${CONTACTO_CADABRA} si necesitas traspasarlo.`);
+  }
+
+  // Prueba gratis (14 días, 1 número): antes de tocar el número en Meta. Reconectar uno que ya es de la empresa
+  // siempre se permite mientras la prueba esté vigente.
+  const propia = await whatsappPool.query(
+    `SELECT 1 FROM public.developer_lineas WHERE empresa = $1 AND phone_number_id = $2 AND estado = 'conectado'`,
+    [empresa, phoneNumberId]
+  );
+  const bloqueo = motivoNoConectar(await getCuentaDeveloper(empresa), propia.rows.length > 0);
+  if (bloqueo) throw new Error(bloqueo);
 
   const p = await prepararNumero(code, wabaId, phoneNumberId, coexistencia, avisos);
 

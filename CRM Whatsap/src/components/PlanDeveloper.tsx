@@ -1,5 +1,6 @@
 import type { LineaDeveloper } from "@/lib/conexionWhatsapp";
 import type { UsoLinea } from "@/lib/metrics";
+import { textoMensajesPrueba, type CuentaDeveloper } from "@/lib/cuentaDeveloper";
 import { MENSAJES_POR_NUMERO, TRAMOS_DEVELOPER, clp, cotizarDeveloper } from "@/lib/precioDeveloper";
 
 // Plan Developer: cuánto paga (por número conectado, según tramo) y cuánto lleva usado cada número este mes
@@ -12,12 +13,16 @@ function colorUso(pct: number) {
 export default function PlanDeveloper({
   lineas,
   uso,
+  cuenta = null,
   compacto = false,
 }: {
   lineas: LineaDeveloper[];
   uso: UsoLinea[] | null; // null = no se pudo leer el consumo
+  cuenta?: CuentaDeveloper | null; // prueba gratis: no se muestra precio a pagar
   compacto?: boolean;
 }) {
+  const enPrueba = cuenta?.estado === "prueba";
+  const vencida = cuenta?.estado === "vencida";
   const conectadas = lineas.filter((l) => l.estado === "conectado");
   const cot = cotizarDeveloper(conectadas.length);
   const porLinea = new Map((uso ?? []).map((u) => [u.phoneNumberId, u]));
@@ -28,7 +33,9 @@ export default function PlanDeveloper({
       <div className="grid gap-x-6 gap-y-2 sm:grid-cols-4">
         <div>
           <div className="eyebrow">Plan</div>
-          <div className="text-[13px] text-tinta">Developer · {cot.tramo.nombre}</div>
+          <div className="text-[13px] text-tinta">
+            {enPrueba ? `Developer · Prueba gratis (${cuenta?.dias_restantes} día(s))` : vencida ? "Developer · Prueba terminada" : `Developer · ${cot.tramo.nombre}`}
+          </div>
         </div>
         <div>
           <div className="eyebrow">Números conectados</div>
@@ -36,17 +43,18 @@ export default function PlanDeveloper({
         </div>
         <div>
           <div className="eyebrow">Precio por número</div>
-          <div className="text-[13px] text-tinta tnum">{clp(cot.precioNumero)} + IVA / mes</div>
+          <div className="text-[13px] text-tinta tnum">{enPrueba ? "Gratis durante la prueba" : `${clp(cot.precioNumero)} + IVA / mes`}</div>
         </div>
         <div>
           <div className="eyebrow">Total del mes</div>
           <div className="text-[13px] text-tinta tnum">
-            {conectadas.length ? `${clp(cot.neto)} + IVA` : "—"}
+            {enPrueba ? "$0" : conectadas.length ? `${clp(cot.neto)} + IVA` : "—"}
           </div>
         </div>
       </div>
 
       <p className="text-[11.5px] text-tinta-3 mt-2.5">
+        {enPrueba && `La prueba incluye ${cuenta?.max_lineas ?? 1} número, ${(cuenta?.mensajes_prueba ?? 1000).toLocaleString("es-CL")} mensajes enviados y todas las funciones${textoMensajesPrueba(cuenta ?? null) ? ` (llevas ${textoMensajesPrueba(cuenta ?? null)})` : ""}. Al activar tu plan, pagas según estos precios. `}
         Incluye {MENSAJES_POR_NUMERO.toLocaleString("es-CL")} mensajes enviados por número al mes. Meta cobra sus
         mensajes directo en la cuenta de cada cliente; Cadabra no agrega recargo.
         {conectadas.length > 0 && ` Este mes: ${enviadosTotal.toLocaleString("es-CL")} de ${cot.mensajesIncluidos.toLocaleString("es-CL")} enviados.`}

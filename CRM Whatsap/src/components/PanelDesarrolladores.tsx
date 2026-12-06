@@ -21,9 +21,11 @@ function fecha(f: string) {
 export default function PanelDesarrolladores({
   lineasIniciales,
   invitacionesIniciales,
+  bloqueo = null,
 }: {
   lineasIniciales: LineaDeveloper[];
   invitacionesIniciales: InvitacionPendiente[];
+  bloqueo?: string | null; // prueba gratis vencida o tope de números: no puede sumar otro (el servidor igual lo controla)
 }) {
   const [lineas, setLineas] = useState(lineasIniciales);
   const [invitaciones, setInvitaciones] = useState(invitacionesIniciales);
@@ -122,13 +124,19 @@ export default function PanelDesarrolladores({
             maxLength={80}
             onChange={(e) => setNombre(e.target.value)}
           />
-          <button className="btn-primario" onClick={crearEnlace} disabled={ocupado || !nombreOk}>
+          <button className="btn-primario" onClick={crearEnlace} disabled={ocupado || !nombreOk || !!bloqueo}>
             Crear enlace de invitación
           </button>
-          <button className="btn-secundario" onClick={conectarYo} disabled={ocupado || !nombreOk || !meta.configurado}>
+          <button className="btn-secundario" onClick={conectarYo} disabled={ocupado || !nombreOk || !meta.configurado || !!bloqueo}>
             {meta.estado === "abriendo" ? "Abriendo Meta…" : meta.estado === "conectando" ? "Conectando…" : "Conectar yo"}
           </button>
         </div>
+
+        {bloqueo && (
+          <p className="mt-3 text-[11.5px] px-2.5 py-1.5 rounded-[6px]" style={{ background: "var(--alerta-bg)", color: "var(--tinta-2)" }}>
+            {bloqueo}
+          </p>
+        )}
 
         {enlace && (
           <div className="mt-3 px-3 py-2.5 rounded-[6px]" style={{ background: "var(--card-2)", border: "1px solid var(--linea)" }}>

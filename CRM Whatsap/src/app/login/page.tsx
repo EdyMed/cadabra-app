@@ -78,6 +78,12 @@ export default function LoginPage() {
           <button type="submit" disabled={loading} className="btn-primario mt-1 w-full">
             {loading ? "Ingresando…" : "Ingresar"}
           </button>
+          <p className="text-[11px] text-tinta-3 text-center">
+            ¿Eres desarrollador?{" "}
+            <a href={`${BASE_PATH}/registro`} className="underline">
+              Prueba gratis 14 días
+            </a>
+          </p>
         </form>
       </div>
     </main>

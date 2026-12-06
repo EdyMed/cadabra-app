@@ -24,6 +24,7 @@ import ValorAgente from "@/components/ValorAgente";
 import { esDeveloper, puedeVer } from "@/lib/plan";
 import { getLineasDeveloper } from "@/lib/conexionWhatsapp";
 import PlanDeveloper from "@/components/PlanDeveloper";
+import { getCuentaDeveloper } from "@/lib/cuentaDeveloper";
 import KpiTile from "@/components/KpiTile";
 import Panel from "@/components/Panel";
 import ActividadChart from "@/components/ActividadChart";
@@ -74,12 +75,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
     dashboardCompleto ? getCotizacionesSinCierre(tenant.empresa) : Promise.resolve([]),
     dashboardCompleto ? getClientesFrios(tenant.empresa) : Promise.resolve([]),
   ]);
-  const [lineasDev, usoDev] = developer
+  const [lineasDev, usoDev, cuentaDev] = developer
     ? await Promise.all([
         getLineasDeveloper(tenant.empresa).catch(() => []),
         getUsoLineasDeveloper(tenant.empresa, mes).catch(() => null),
+        getCuentaDeveloper(tenant.empresa).catch(() => null),
       ])
-    : [[], null];
+    : [[], null, null];
 
   const pendientes = atencion.length + cotizaciones.length + frios.length;
 
@@ -169,7 +171,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
       <div className="mt-3">
         {developer ? (
           <Panel title="Tu plan Developer" sub={`Mensajes enviados por número en ${mesTxt.toLowerCase()}`}>
-            <PlanDeveloper lineas={lineasDev} uso={usoDev} compacto />
+            <PlanDeveloper lineas={lineasDev} uso={usoDev} cuenta={cuentaDev} compacto />
           </Panel>
         ) : (
           <Panel title="Consumo de tu plan" sub={`Mensajes que envió el agente en ${mesTxt.toLowerCase()}`}>
