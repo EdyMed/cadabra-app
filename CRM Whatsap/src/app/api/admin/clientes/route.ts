@@ -117,7 +117,7 @@ export async function POST(req: NextRequest) {
   let aviso: string | undefined;
   if (plan === "Developer" && body?.prueba !== false) {
     try {
-      await configurarPrueba(empresa, nombreEmpresa, true);
+      await configurarPrueba(empresa, nombreEmpresa, true, email);
     } catch (e) {
       aviso = `La empresa se creó, pero no se pudo iniciar la prueba gratis: ${e instanceof Error ? e.message : "error"}. Iníciala desde la tabla.`;
     }

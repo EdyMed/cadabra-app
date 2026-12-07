@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PLANES } from "@/lib/plan";
 import { getTenant } from "@/lib/tenant";
-import { cambiarPlan, setActivo } from "@/lib/admin";
+import { cambiarPlan, correoDeEmpresa, setActivo } from "@/lib/admin";
 import { configurarPrueba } from "@/lib/cuentaDeveloper";
 
 const PLANES_VALIDOS: string[] = PLANES;
@@ -32,7 +32,9 @@ export async function PATCH(req: NextRequest, { params }: { params: { empresa: s
   // Plan Developer: true = prueba gratis de 14 días con 1 número desde hoy; false = plan activo (pagado).
   if (typeof body?.prueba === "boolean") {
     try {
-      await configurarPrueba(empresa, String(body?.nombre_empresa ?? ""), body.prueba);
+      // El correo del developer va a la plataforma para los avisos de consumo (80 % y 100 %).
+      const correo = await correoDeEmpresa(empresa).catch(() => null);
+      await configurarPrueba(empresa, String(body?.nombre_empresa ?? ""), body.prueba, correo);
     } catch (e) {
       return NextResponse.json({ error: `No se pudo cambiar la prueba: ${e instanceof Error ? e.message : "error"}` }, { status: 502 });
     }

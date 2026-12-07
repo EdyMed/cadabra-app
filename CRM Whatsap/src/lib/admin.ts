@@ -1,4 +1,5 @@
 import { adminPool } from "@/lib/db";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getCuentaDeveloper, type CuentaDeveloper } from "@/lib/cuentaDeveloper";
 
 // Funciones de administración CROSS-TENANT (rol dashboard_admin). Cada función
@@ -18,6 +19,18 @@ export type ClienteAdmin = {
   pctConsumo: number | null;
   cuentaDev: CuentaDeveloper | null; // solo plan Developer: activa / prueba / vencida (desde la plataforma)
 };
+
+// Correo del usuario de una empresa (el primero creado, que es quien la registró). null si no hay.
+export async function correoDeEmpresa(empresa: number): Promise<string | null> {
+  const res = await adminPool.query(
+    `SELECT auth_user_id FROM public.dashboard_usuarios WHERE empresa = $1 AND is_admin = false ORDER BY created_at LIMIT 1`,
+    [empresa]
+  );
+  const id = res.rows[0]?.auth_user_id as string | undefined;
+  if (!id) return null;
+  const { data } = await createAdminClient().auth.admin.getUserById(id);
+  return data?.user?.email ?? null;
+}
 
 // Lista todos los tenants con su consumo del mes actual (para "Mis clientes").
 export async function listarClientes(): Promise<ClienteAdmin[]> {

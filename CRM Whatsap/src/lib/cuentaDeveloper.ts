@@ -34,11 +34,17 @@ export async function getCuentaDeveloper(empresa: number): Promise<CuentaDevelop
   return r.status === 200 && r.data?.cuenta ? (r.data.cuenta as CuentaDeveloper) : null;
 }
 
-// prueba=true: 14 días, 1 número y 1.000 mensajes desde hoy. prueba=false: cuenta activa (pagada), sin plazo ni tope.
-export async function configurarPrueba(empresa: number, nombreEmpresa: string, prueba: boolean): Promise<CuentaDeveloper> {
+// prueba=true: 14 días, 1 número y 1.000 mensajes desde hoy. prueba=false: cuenta activa (pagada), sin plazo; tope de
+// 5.000 enviados por número al mes, con avisos al 80 % y 100 % a `correo` (y copia a Cadabra).
+export async function configurarPrueba(
+  empresa: number,
+  nombreEmpresa: string,
+  prueba: boolean,
+  correo?: string | null
+): Promise<CuentaDeveloper> {
   const r = await plataforma(`/v1/admin/empresas/${empresa}/cuenta`, {
     method: "PUT",
-    body: JSON.stringify({ prueba, nombre: nombreEmpresa }),
+    body: JSON.stringify({ prueba, nombre: nombreEmpresa, ...(correo ? { correo } : {}) }),
   });
   if (r.status !== 200) throw new Error(r.data?.detail?.mensaje ?? r.data?.error ?? `La plataforma respondió ${r.status}`);
   return r.data.cuenta as CuentaDeveloper;

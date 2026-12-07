@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
   // 4) Prueba gratis. Si la plataforma no responde, la cuenta queda creada y Cadabra la inicia a mano (va en el aviso).
   let pruebaIniciada = true;
   try {
-    await configurarPrueba(empresa, nombreEmpresa, true);
+    await configurarPrueba(empresa, nombreEmpresa, true, email);
   } catch (e) {
     pruebaIniciada = false;
     console.error("registro: iniciar prueba", e);

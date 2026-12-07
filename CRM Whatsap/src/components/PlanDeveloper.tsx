@@ -57,7 +57,8 @@ export default function PlanDeveloper({
 
       <p className="text-[11.5px] text-tinta-3 mt-2.5">
         {enPrueba && `La prueba incluye ${cuenta?.max_lineas ?? 1} número, ${(cuenta?.mensajes_prueba ?? 1000).toLocaleString("es-CL")} mensajes enviados y todas las funciones${textoMensajesPrueba(cuenta ?? null) ? ` (llevas ${textoMensajesPrueba(cuenta ?? null)})` : ""}. Al activar tu plan, pagas según estos precios. `}
-        Incluye {MENSAJES_POR_NUMERO.toLocaleString("es-CL")} mensajes enviados por número al mes. Meta cobra sus
+        Incluye {MENSAJES_POR_NUMERO.toLocaleString("es-CL")} mensajes enviados por número al mes (te avisamos por
+        correo al 80 % y al 100 %; al llegar al 100 % ese número no envía más hasta el mes siguiente). Meta cobra sus
         mensajes directo en la cuenta de cada cliente; Cadabra no agrega recargo.
         {conectadas.length > 0 && ` Este mes: ${enviadosTotal.toLocaleString("es-CL")} de ${cot.mensajesIncluidos.toLocaleString("es-CL")} enviados.`}
       </p>
@@ -85,6 +86,12 @@ export default function PlanDeveloper({
                   <div className="barra">
                     <span style={{ width: `${pct}%`, background: colorUso(pct) }} />
                   </div>
+                  {!enPrueba && enviados >= MENSAJES_POR_NUMERO && (
+                    <p className="text-[11px] mt-1" style={{ color: "var(--rojo)" }}>
+                      Llegó a los {MENSAJES_POR_NUMERO.toLocaleString("es-CL")} mensajes: la API no envía por este número hasta
+                      el 1 del próximo mes (se siguen recibiendo). Para ampliarlo, escríbenos.
+                    </p>
+                  )}
                 </div>
               );
             })}
