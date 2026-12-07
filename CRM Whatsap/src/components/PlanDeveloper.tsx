@@ -1,9 +1,9 @@
 import type { LineaDeveloper } from "@/lib/conexionWhatsapp";
 import type { UsoLinea } from "@/lib/metrics";
 import { textoMensajesPrueba, type CuentaDeveloper } from "@/lib/cuentaDeveloper";
-import { MENSAJES_POR_NUMERO, TRAMOS_DEVELOPER, clp, cotizarDeveloper } from "@/lib/precioDeveloper";
+import { MENSAJES_POR_NUMERO, TRAMOS_DEVELOPER, clp, cotizarDeveloper, textoDesglose } from "@/lib/precioDeveloper";
 
-// Plan Developer: cuánto paga (por número conectado, según tramo) y cuánto lleva usado cada número este mes
+// Plan Developer: cuánto paga (por número conectado, por tramos: ver lib/precioDeveloper) y cuánto lleva usado cada número este mes
 // contra los mensajes incluidos. Solo para el plan Developer; los planes con agente usan GaugeConsumo.
 
 function colorUso(pct: number) {
@@ -42,8 +42,10 @@ export default function PlanDeveloper({
           <div className="text-[13px] text-tinta tnum">{conectadas.length}</div>
         </div>
         <div>
-          <div className="eyebrow">Precio por número</div>
-          <div className="text-[13px] text-tinta tnum">{enPrueba ? "Gratis durante la prueba" : `${clp(cot.precioNumero)} + IVA / mes`}</div>
+          <div className="eyebrow">Cálculo</div>
+          <div className="text-[13px] text-tinta tnum">
+            {enPrueba ? "Gratis durante la prueba" : conectadas.length ? textoDesglose(cot) : `${clp(cot.precioNumero)} + IVA por número`}
+          </div>
         </div>
         <div>
           <div className="eyebrow">Total del mes</div>
@@ -91,7 +93,7 @@ export default function PlanDeveloper({
 
       {!compacto && (
         <div className="mt-4 pt-3 divisor">
-          <div className="eyebrow mb-1.5">Precio por número según cuántos tengas</div>
+          <div className="eyebrow mb-1.5">Precio por número, por tramos</div>
           <div className="grid gap-2 sm:grid-cols-3">
             {TRAMOS_DEVELOPER.map((t) => (
               <div
@@ -103,12 +105,16 @@ export default function PlanDeveloper({
                 }}
               >
                 <div className="text-[12px] text-tinta">
-                  {t.nombre} · {t.hasta ? `${t.desde}–${t.hasta}` : `${t.desde} o más`} números
+                  {t.nombre} · {t.hasta ? `números ${t.desde} a ${t.hasta}` : `número ${t.desde} en adelante`}
                 </div>
                 <div className="text-[12px] text-tinta-2 tnum">{clp(t.precioNumero)} + IVA por número</div>
               </div>
             ))}
           </div>
+          <p className="text-[11.5px] text-tinta-3 mt-2">
+            Cada número paga el precio de su tramo. Ejemplo: con 7 números pagas 4 × {clp(TRAMOS_DEVELOPER[0].precioNumero)} + 3 ×{" "}
+            {clp(TRAMOS_DEVELOPER[1].precioNumero)} = {clp(cotizarDeveloper(7).neto)} + IVA al mes.
+          </p>
           <a
             href="https://wa.me/56995649108?text=Hola%2C%20tengo%20dudas%20sobre%20mi%20plan%20Developer"
             target="_blank"
