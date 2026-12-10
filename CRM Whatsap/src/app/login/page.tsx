@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { BASE_PATH } from "@/lib/api";
+import { MENSAJE_EXPIRADA } from "@/lib/sesionLimite";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,6 +12,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [expirada, setExpirada] = useState(false);
+
+  // ?expirada=1 lo pone el middleware al cerrar la sesión por tiempo (2 h sin uso o 12 h).
+  useEffect(() => {
+    setExpirada(new URLSearchParams(window.location.search).get("expirada") === "1");
+  }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,6 +44,11 @@ export default function LoginPage() {
 
         <h1 className="titulo-pagina mb-1">Panel de negocio</h1>
         <p className="text-[12px] text-tinta-3 mb-6">Ingresa para ver los resultados de tu agente.</p>
+        {expirada && (
+          <p className="text-[12.5px] px-3 py-2 rounded-xl mb-4" style={{ background: "var(--alerta-bg)", color: "var(--alerta)" }}>
+            {MENSAJE_EXPIRADA} Por seguridad, la sesión se cierra tras 2 horas sin uso o 12 horas desde que ingresaste.
+          </p>
+        )}
 
         <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
           <label className="flex flex-col gap-1.5">

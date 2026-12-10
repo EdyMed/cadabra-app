@@ -60,6 +60,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   // Developer: el consumo es por número conectado (lib/precioDeveloper.ts), no el contador del agente.
   const developer = esDeveloper(tenant);
 
+  // Todo en UNA sola tanda en paralelo (antes lo del plan Developer esperaba a que
+  // terminara la primera tanda: un viaje extra a la base en EE. UU.).
+  const datosDeveloper = developer
+    ? Promise.all([
+        getLineasDeveloper(tenant.empresa).catch(() => []),
+        getUsoLineasDeveloper(tenant.empresa, mes).catch(() => null),
+        getCuentaDeveloper(tenant.empresa).catch(() => null),
+      ])
+    : Promise.resolve([[] as Awaited<ReturnType<typeof getLineasDeveloper>>, null, null] as const);
+
   const [kpis, consumo, resumen, valor, valorPrev, primerMes, embudo, vendedores, actividad, atencion, cotizaciones, frios] = await Promise.all([
     getKpis(tenant.empresa),
     getConsumoPlan(tenant.empresa, mes),
@@ -75,13 +85,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
     dashboardCompleto ? getCotizacionesSinCierre(tenant.empresa) : Promise.resolve([]),
     dashboardCompleto ? getClientesFrios(tenant.empresa) : Promise.resolve([]),
   ]);
-  const [lineasDev, usoDev, cuentaDev] = developer
-    ? await Promise.all([
-        getLineasDeveloper(tenant.empresa).catch(() => []),
-        getUsoLineasDeveloper(tenant.empresa, mes).catch(() => null),
-        getCuentaDeveloper(tenant.empresa).catch(() => null),
-      ])
-    : [[], null, null];
+  const [lineasDev, usoDev, cuentaDev] = await datosDeveloper;
 
   const pendientes = atencion.length + cotizaciones.length + frios.length;
 

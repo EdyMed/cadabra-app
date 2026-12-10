@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
+import VigiaSesion from "@/components/VigiaSesion";
 import { getTenant } from "@/lib/tenant";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -9,6 +10,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-screen">
+      <VigiaSesion />
       {/* display:contents mantiene el layout; .no-print los oculta al imprimir el informe */}
       <div className="no-print contents">
         <Sidebar isAdmin={tenant.isAdmin} plan={tenant.plan} />
