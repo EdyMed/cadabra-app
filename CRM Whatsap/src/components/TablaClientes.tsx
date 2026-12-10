@@ -6,14 +6,14 @@ import Temperatura, { nivelTemperatura } from "@/components/Temperatura";
 
 const ESTADO_COLOR: Record<string, { bg: string; fg: string }> = {
   "Nuevo Lead": { bg: "var(--info-bg)", fg: "var(--info)" },
-  "En Conversación": { bg: "var(--verde-claro)", fg: "var(--verde)" },
-  "Cotización Enviada": { bg: "var(--verde-claro)", fg: "var(--verde)" },
+  "En Conversación": { bg: "var(--verde-claro)", fg: "var(--verde-texto)" },
+  "Cotización Enviada": { bg: "var(--verde-claro)", fg: "var(--verde-texto)" },
   "Primer Pedido": { bg: "var(--exito-bg)", fg: "var(--exito)" },
   "Cliente Activo": { bg: "var(--exito-bg)", fg: "var(--exito)" },
-  "Cliente Recurrente": { bg: "rgba(155,123,184,.12)", fg: "var(--morado)" },
+  "Cliente Recurrente": { bg: "#efe8f5", fg: "var(--morado)" },
   "Requiere Vendedor": { bg: "var(--rojo-bg)", fg: "var(--rojo)" },
   "Sin Respuesta": { bg: "var(--alerta-bg)", fg: "var(--alerta)" },
-  "Inactivo": { bg: "rgba(255,255,255,.05)", fg: "var(--tinta-3)" },
+  "Inactivo": { bg: "var(--card-3)", fg: "var(--tinta-3)" },
 };
 
 export default function TablaClientes({ leads }: { leads: LeadRow[] }) {

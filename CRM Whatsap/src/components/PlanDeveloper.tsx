@@ -30,7 +30,7 @@ export default function PlanDeveloper({
 
   return (
     <div>
-      <div className="grid gap-x-6 gap-y-2 sm:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-4 datos-plan">
         <div>
           <div className="eyebrow">Plan</div>
           <div className="text-[13px] text-tinta">

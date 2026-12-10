@@ -15,10 +15,10 @@ export default async function OportunidadesPage() {
   const [leads, etapas] = await Promise.all([getOportunidades(tenant.empresa), getEtapas(tenant.empresa)]);
 
   return (
-    <main className="px-5 py-5 max-w-[1400px] aparecer">
+    <main className="px-5 md:px-8 pt-2 pb-10 max-w-[1400px] aparecer">
       <div className="mb-4">
         <h1 className="titulo-pagina">Oportunidades</h1>
-        <p className="text-tinta-2 text-[12px] mt-0.5">Tus leads organizados por etapa del embudo.</p>
+        <p className="text-tinta-3 text-[14px] mt-1.5">Tus leads organizados por etapa del embudo.</p>
       </div>
       <TableroOportunidades leads={leads} etapas={etapas} />
     </main>

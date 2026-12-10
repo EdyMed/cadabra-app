@@ -17,7 +17,7 @@ function AvisoPrueba({ cuenta }: { cuenta: CuentaDeveloper | null }) {
   if (!cuenta || cuenta.estado === "activa" || !cuenta.prueba_hasta) return null;
   const vencida = cuenta.estado === "vencida";
   return (
-    <div className="mb-4 px-4 py-3 rounded-[8px] text-[12.5px]"
+    <div className="mb-4 px-5 py-3.5 rounded-2xl text-[13px]"
       style={vencida ? { background: "var(--rojo-bg)", color: "var(--rojo)" } : { background: "var(--alerta-bg)", color: "var(--tinta)" }}>
       {vencida ? (
         <>
@@ -54,10 +54,10 @@ export default async function DesarrolladoresPage() {
   ]);
 
   return (
-    <main className="px-5 py-5 max-w-[1400px] aparecer">
+    <main className="px-5 md:px-8 pt-2 pb-10 max-w-[1400px] aparecer">
       <div className="mb-4">
         <h1 className="titulo-pagina">Desarrolladores</h1>
-        <p className="text-tinta-2 text-[12px] mt-0.5">
+        <p className="text-tinta-3 text-[14px] mt-1.5">
           Los WhatsApp de tus clientes, conectados a tu propio sistema. Un número por cliente.
         </p>
       </div>

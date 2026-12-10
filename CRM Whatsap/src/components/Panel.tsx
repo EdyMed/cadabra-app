@@ -17,11 +17,11 @@ export default function Panel({
   plano?: boolean;
 }) {
   return (
-    <section className={(plano ? "" : "panel ") + "p-4 " + (className ?? "")}>
-      <div className="flex items-baseline justify-between gap-3 mb-3.5">
+    <section className={(plano ? "" : "panel ") + "p-5 " + (className ?? "")}>
+      <div className={(plano ? "mb-4 " : "cabecera-panel ") + "flex items-baseline justify-between gap-3"}>
         <div className="min-w-0">
-          <h2 className="font-semibold text-[12.5px] text-tinta tracking-[-0.005em]">{title}</h2>
-          {sub && <p className="text-[12px] text-tinta-3 mt-0.5">{sub}</p>}
+          <h2 className="titulo-seccion">{title}</h2>
+          {sub && <p className="text-[12.5px] text-tinta-3 mt-1">{sub}</p>}
         </div>
         {accion && <div className="flex-shrink-0">{accion}</div>}
       </div>

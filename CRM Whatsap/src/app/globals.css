@@ -2,53 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tema oscuro único (no hay modo claro): centro de operaciones comercial.
-   Los nombres de token se conservan del tema anterior para no reescribir cada
-   componente — lo que cambió son los valores, no la semántica. */
+/* Tema "lienzo claro" (dic-2026): menú lateral oscuro + área de trabajo clara,
+   tarjetas blancas sin borde, títulos grandes y livianos, cyan como único acento.
+   Los nombres de token se conservan para no reescribir cada componente.
+   Respaldo del tema oscuro anterior: _backup_diseno_oscuro_20261209/. */
 :root {
-  --font-inter: "Instrument Sans", system-ui, sans-serif;
-  --font-sora: "Instrument Sans", system-ui, sans-serif;
+  --font-inter: "Inter", system-ui, sans-serif;
+  --font-sora: "Inter", system-ui, sans-serif;
 
-  /* Superficies: profundidad por capas, nunca por sombras */
-  --fondo: #080a0d;
-  --crema: #080a0d;        /* alias del fondo base */
-  --card: #0e1116;         /* superficie principal */
-  --card-2: #12161c;       /* superficie secundaria */
-  --card-3: #151a21;       /* superficie elevada (hover, modal) */
-  --sidebar-bg: #0b0e12;
+  /* Superficies */
+  --fondo: #f1f0ee;        /* lienzo gris cálido */
+  --crema: #f1f0ee;
+  --card: #ffffff;         /* tarjeta */
+  --card-2: #f7f6f4;       /* superficie secundaria (filas, cajas internas) */
+  --card-3: #eeece8;       /* elevada / neutra (chips, hover) */
+  --sidebar-bg: #080a0d;   /* menú lateral: el mismo negro de la landing */
 
-  /* Bordes apenas perceptibles */
-  --linea: rgba(255, 255, 255, .055);
-  --linea-fuerte: rgba(255, 255, 255, .1);
+  --linea: rgba(28, 24, 22, .07);
+  --linea-fuerte: rgba(28, 24, 22, .14);
 
-  /* Texto */
-  --tinta: #e8edf2;
-  --tinta-2: #9aa3ad;
-  /* Sobre el fondo oscuro, #555e68 quedaba en ~3.5:1 — bajo el mínimo legible. */
-  --tinta-3: #7b8591;
+  /* Texto (todos ≥ 4.5:1 sobre blanco y sobre el lienzo) */
+  --tinta: #1c1816;
+  --tinta-2: #4f4a44;
+  --tinta-3: #6b665f;
 
-  /* Cyan/teal = identidad y acción. Reemplaza al verde en todo el sistema. */
+  /* Cyan = identidad. --verde se usa para RELLENOS; sobre fondo claro el texto
+     cyan no se lee, así que el texto de acento usa --verde-texto. */
   --verde: #42d6d0;
-  --verde-hover: #5ee3dd;
-  --verde-claro: rgba(66, 214, 208, .1);
-  --verde-borde: rgba(66, 214, 208, .28);
-  --acento-tinta: #06231f;  /* texto sobre fondo cyan sólido */
+  --verde-hover: #2fc4be;
+  --verde-claro: #ddf6f4;
+  --verde-borde: rgba(14, 124, 120, .35);
+  --verde-texto: #0e6f6b;
+  --acento-tinta: #10201f;  /* texto sobre fondo cyan sólido */
 
-  /* Semánticos: apagados, solo para comunicar estado */
-  --alerta: #c6a24a;
-  --alerta-bg: rgba(198, 162, 74, .12);
-  --rojo: #c76d78;
-  --rojo-bg: rgba(199, 109, 120, .12);
-  --info: #3de0c8;
-  --info-bg: rgba(61, 224, 200, .12);
-  --exito: #6fa88c;
-  --exito-bg: rgba(111, 168, 140, .12);
-  --morado: #9b7bb8;
+  /* Acción principal: píldora negra */
+  --primario: #080a0d;     /* negro de la landing */
+  --primario-hover: #1a1f26;
 
-  /* Profundidad mínima: la dan las superficies, no el relieve */
-  --shadow: none;
-  --shadow-alta: 0 8px 28px rgba(0, 0, 0, .5);
+  /* Semánticos */
+  --alerta: #8a5a06;
+  --alerta-bg: #f6ebd9;
+  --rojo: #a33a2a;
+  --rojo-bg: #f6e4dc;
+  --info: #0e6f6b;
+  --info-bg: #ddf6f4;
+  --exito: #2b7250;
+  --exito-bg: #e1f1e8;
+  --morado: #6e4e8c;
 
+  --shadow: 0 1px 2px rgba(28, 24, 22, .04);
+  --shadow-alta: 0 12px 36px rgba(28, 24, 22, .16);
+
+  --radio: 20px;
   --transicion: 160ms cubic-bezier(.4, 0, .2, 1);
 }
 
@@ -59,28 +64,28 @@ body {
   background: var(--fondo);
   color: var(--tinta);
   font-family: var(--font-inter), "Instrument Sans", system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 13.5px;
   -webkit-font-smoothing: antialiased;
 }
 
-::selection { background: rgba(66, 214, 208, .25); }
+::selection { background: rgba(66, 214, 208, .35); }
 
-/* Scrollbars discretas, acordes al tema oscuro */
-* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.12) transparent; }
+/* Scrollbars discretas */
+* { scrollbar-width: thin; scrollbar-color: rgba(28,24,22,.18) transparent; }
 *::-webkit-scrollbar { width: 9px; height: 9px; }
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, .1);
+  background: rgba(28, 24, 22, .16);
   border-radius: 99px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
-*::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.18); background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(28,24,22,.28); background-clip: content-box; }
 
 /* Foco visible en todo elemento interactivo (accesibilidad) */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--verde);
-  outline-offset: 1px;
+  outline: 2px solid var(--verde-texto);
+  outline-offset: 2px;
   border-radius: 4px;
 }
 
@@ -93,35 +98,44 @@ body {
 .text-tinta { color: var(--tinta); }
 .text-tinta-2 { color: var(--tinta-2); }
 .text-tinta-3 { color: var(--tinta-3); }
-.text-verde { color: var(--verde); }
+.text-verde { color: var(--verde-texto); }
 .border-linea { border-color: var(--linea); }
 .shadow-card { box-shadow: var(--shadow); }
 .font-display { font-family: var(--font-sora), system-ui, sans-serif; }
 
 .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 
-/* ---- Sistema tipográfico: compacto, sin títulos gigantes ---- */
+/* ---- Sistema tipográfico: títulos grandes y livianos, cifras dominantes ---- */
 .titulo-pagina {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: 34px;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--tinta);
+}
+
+/* Título de una tarjeta o bloque */
+.titulo-seccion {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--tinta);
 }
 
 .cifra {
-  font-weight: 600;
-  font-size: 25px;
+  font-weight: 300;
+  font-size: 36px;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   line-height: 1.05;
   color: var(--tinta);
 }
 
-/* Label de sección: 10px, espaciado, en mayúsculas */
+/* Label de sección: pequeño, espaciado, en mayúsculas */
 .eyebrow {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: .085em;
+  letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--tinta-3);
 }
@@ -129,14 +143,13 @@ body {
 /* ---- Superficies: profundidad por capas ---- */
 .panel {
   background: var(--card);
-  border: 1px solid var(--linea);
-  border-radius: 8px;
+  border-radius: var(--radio);
+  box-shadow: var(--shadow);
 }
 
 .panel-2 {
   background: var(--card-2);
-  border: 1px solid var(--linea);
-  border-radius: 8px;
+  border-radius: 14px;
 }
 
 .divisor { border-top: 1px solid var(--linea); }
@@ -144,30 +157,18 @@ body {
 /* Grilla de métricas: separadores finos, sin una card por KPI.
    El redondeo lo llevan las celdas de los extremos porque el panel no puede
    usar overflow:hidden (recortaría los tooltips). */
-.grilla-kpi { border-radius: inherit; }
-.grilla-kpi > *:first-child { border-radius: 8px 0 0 8px; }
-.grilla-kpi > *:last-child { border-radius: 0 8px 8px 0; }
+/* Cada indicador es su propia tarjeta blanca redondeada, separada de las demás. */
+.grilla-kpi { gap: 14px; }
 .grilla-kpi > * {
-  box-shadow: 1px 0 0 var(--linea), 0 1px 0 var(--linea);
+  background: var(--card);
+  border-radius: var(--radio);
+  box-shadow: var(--shadow);
   position: relative;
-  background: transparent;
-  transition: background var(--transicion);
+  transition: box-shadow var(--transicion), transform var(--transicion);
 }
-/* Las celdas comparten una sola superficie, así que el hover realza el fondo
-   en vez de levantar la tarjeta. */
-.grilla-kpi > *:hover { background: var(--card-2); }
-.grilla-kpi > *::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 2px;
-  background: var(--verde);
-  opacity: 0;
-  transition: opacity var(--transicion);
-}
-.grilla-kpi > *:hover::after { opacity: 1; }
+.grilla-kpi > *:hover { box-shadow: 0 10px 28px rgba(28, 24, 22, .16); transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) {
-  .grilla-kpi > *, .grilla-kpi > *::after { transition: none; }
+  .grilla-kpi > * { transition: none; }
 }
 
 /* Tooltip propio: el `title` del navegador tarda ~1s y no sigue la paleta.
@@ -183,11 +184,11 @@ body {
   width: max-content;
   max-width: 240px;
   padding: 7px 10px;
-  border-radius: 6px;
-  background: var(--card-3);
-  border: 1px solid var(--linea-fuerte);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
-  color: var(--tinta);
+  border-radius: 10px;
+  background: var(--sidebar-bg);
+  border: 0;
+  box-shadow: var(--shadow-alta);
+  color: #f4f1ec;
   font-size: 12px;
   font-weight: 400;
   letter-spacing: 0;
@@ -212,18 +213,18 @@ body {
 /* Campo de formulario: compacto, con foco cyan */
 .campo {
   width: 100%;
-  background: var(--card-2);
+  background: var(--card);
   border: 1px solid var(--linea-fuerte);
-  border-radius: 6px;
-  padding: 7px 10px;
-  font-size: 12.5px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 13px;
   color: var(--tinta);
   outline: none;
   transition: border-color var(--transicion), box-shadow var(--transicion);
 }
 .campo::placeholder { color: var(--tinta-3); }
 .campo:focus {
-  border-color: var(--verde-borde);
+  border-color: var(--verde-texto);
   box-shadow: 0 0 0 3px var(--verde-claro);
 }
 .campo:disabled { opacity: .45; cursor: not-allowed; }
@@ -239,36 +240,37 @@ select.campo {
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
 }
-select.campo option { background: var(--card-3); color: var(--tinta); }
+select.campo option { background: #fff; color: var(--tinta); }
 
-/* Acción principal: cyan sólido, alto contraste, compacto */
+/* Acción principal: píldora negra */
 .btn-primario {
-  background: var(--verde);
-  color: var(--acento-tinta);
-  border-radius: 6px;
-  padding: 7px 14px;
-  font-size: 12.5px;
-  font-weight: 600;
+  background: var(--primario);
+  color: #fff;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 500;
   transition: background-color var(--transicion), opacity var(--transicion);
 }
-.btn-primario:hover:not(:disabled) { background: var(--verde-hover); }
+.btn-primario:hover:not(:disabled) { background: var(--primario-hover); }
 .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
 
 /* Acción secundaria */
 .btn-secundario {
   background: var(--card-3);
-  color: var(--tinta-2);
-  border: 1px solid var(--linea-fuerte);
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 12.5px;
+  color: var(--tinta);
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
   font-weight: 500;
-  transition: color var(--transicion), border-color var(--transicion);
+  transition: background-color var(--transicion), color var(--transicion);
 }
-.btn-secundario:hover:not(:disabled) { color: var(--tinta); border-color: var(--verde-borde); }
+.btn-secundario:hover:not(:disabled) { background: #e3e0db; }
+.btn-secundario:disabled { opacity: .45; cursor: not-allowed; }
 
 /* Tabla compacta: separadores finos, sin bordes por celda */
-.tabla { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+.tabla { width: 100%; font-size: 13px; border-collapse: collapse; }
 .tabla thead th {
   text-align: left;
   font-size: 10px;
@@ -276,12 +278,12 @@ select.campo option { background: var(--card-3); color: var(--tinta); }
   letter-spacing: .085em;
   text-transform: uppercase;
   color: var(--tinta-3);
-  padding: 8px 12px;
+  padding: 8px 12px 10px;
   border-bottom: 1px solid var(--linea);
   white-space: nowrap;
 }
 .tabla tbody td {
-  padding: 8px 12px;
+  padding: 11px 12px;
   border-bottom: 1px solid var(--linea);
   color: var(--tinta-2);
   vertical-align: middle;
@@ -295,14 +297,14 @@ select.campo option { background: var(--card-3); color: var(--tinta); }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 2.5px 8px;
-  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 999px;
   white-space: nowrap;
   letter-spacing: .01em;
 }
-.punto { width: 5px; height: 5px; border-radius: 99px; flex-shrink: 0; }
+.punto { width: 6px; height: 6px; border-radius: 99px; flex-shrink: 0; }
 
 /* Modal */
 .overlay {
@@ -318,13 +320,13 @@ select.campo option { background: var(--card-3); color: var(--tinta); }
   justify-content: center;
   padding: 16px;
   overflow-y: auto;
-  background: rgba(4, 6, 8, .7);
+  background: rgba(28, 24, 22, .45);
   animation: aparecer .16s ease both;
 }
 .modal {
-  background: var(--card-3);
-  border: 1px solid var(--linea-fuerte);
-  border-radius: 10px;
+  background: var(--card);
+  border: 0;
+  border-radius: var(--radio);
   box-shadow: var(--shadow-alta);
   width: 100%;
   max-height: 90vh;
@@ -334,16 +336,16 @@ select.campo option { background: var(--card-3); color: var(--tinta); }
 /* Esqueleto de carga */
 @keyframes pulso { 0%, 100% { opacity: .5; } 50% { opacity: .85; } }
 .esqueleto {
-  background: var(--card-2);
+  background: var(--card-3);
   border-radius: 5px;
   animation: pulso 1.5s ease-in-out infinite;
 }
 
 /* Barra de progreso sobria, reutilizable */
 .barra {
-  height: 4px;
+  height: 6px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, .07);
+  background: var(--card-3);
   overflow: hidden;
 }
 .barra > span {
@@ -389,6 +391,52 @@ select.campo option { background: var(--card-3); color: var(--tinta); }
 .filtro-buscar .campo { padding-left: 30px; }
 .filtro-buscar svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--tinta-3); pointer-events: none; }
 select.campo.filtro { width: auto; min-width: 0; padding-top: 6px; padding-bottom: 6px; cursor: pointer; }
-select.campo.filtro.activo { border-color: var(--verde-borde); color: var(--verde); background-color: var(--verde-claro); }
-.filtro-limpiar { font-size: 12px; color: var(--tinta-3); padding: 4px 6px; border-radius: 5px; }
+select.campo.filtro.activo { border-color: var(--verde-borde); color: var(--verde-texto); background-color: var(--verde-claro); }
+.filtro-limpiar { font-size: 12px; color: var(--tinta-3); padding: 4px 10px; border-radius: 999px; }
 .filtro-limpiar:hover { color: var(--tinta); background: var(--card-3); }
+
+/* ---- Cabecera de tarjeta: franja sombreada que separa el título del contenido ----
+   Va como primer hijo de un .panel con padding de 20px (p-5). */
+.cabecera-panel {
+  margin: -20px -20px 18px;
+  padding: 16px 20px 14px;
+  background: var(--card-2);
+  border-bottom: 2px solid var(--verde);   /* línea cyan: separa el título del contenido */
+  border-radius: var(--radio) var(--radio) 0 0;
+}
+
+/* Datos del plan en cajitas sombreadas */
+.datos-plan > div {
+  background: var(--card-2);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+/* ---- Pantallas de entrada (login, registro, contraseña): oscuras como la landing ----
+   Redefine los tokens dentro del contenedor, así la tarjeta, los campos y los
+   textos pasan a oscuro sin tocar cada componente. */
+.tema-oscuro {
+  --card: #0e1116;
+  --card-2: #12161c;
+  --card-3: #151a21;
+  --linea: rgba(255, 255, 255, .08);
+  --linea-fuerte: rgba(255, 255, 255, .14);
+  --tinta: #e8edf2;
+  --tinta-2: #b4bcc6;
+  --tinta-3: #8a929c;
+  --verde-texto: #42d6d0;
+  --verde-claro: rgba(66, 214, 208, .12);
+  --alerta-bg: rgba(198, 162, 74, .14);
+  --alerta: #e0bd6a;
+  --rojo-bg: rgba(199, 109, 120, .14);
+  --rojo: #e3929b;
+  --exito-bg: rgba(111, 168, 140, .14);
+  --exito: #8fd1ae;
+  background: #080a0d;
+  color: var(--tinta);
+  color-scheme: dark;
+}
+.tema-oscuro .panel { border: 1px solid rgba(66, 214, 208, .35); box-shadow: none; }
+.tema-oscuro .btn-primario { background: var(--verde); color: var(--acento-tinta); font-weight: 600; }
+.tema-oscuro .btn-primario:hover:not(:disabled) { background: #5ee3dd; }
+.tema-oscuro .campo:focus { border-color: var(--verde); }

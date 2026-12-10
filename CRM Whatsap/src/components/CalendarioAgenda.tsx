@@ -149,7 +149,7 @@ export default function CalendarioAgenda({ citas }: { citas: CitaRow[] }) {
                     color: seleccionado
                       ? "var(--acento-tinta)"
                       : hoy
-                      ? "var(--verde)"
+                      ? "var(--verde-texto)"
                       : delMes
                       ? "var(--tinta)"
                       : "var(--tinta-3)",

@@ -26,14 +26,14 @@ export default async function FichaAgentePage({ params }: { params: { empresa: s
   ];
 
   return (
-    <main className="px-5 py-5 max-w-[1100px] aparecer">
+    <main className="px-5 md:px-8 pt-2 pb-10 max-w-[1100px] aparecer">
       <div className="mb-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <Link href="/admin" className="text-[12px] text-tinta-3 hover:text-tinta transicion">← Empresas</Link>
           <SelectorEmpresa actual={empresa} empresas={empresas} />
         </div>
         <h1 className="titulo-pagina mt-1">Ficha del agente · {ficha.nombreEmpresa}</h1>
-        <p className="text-tinta-2 text-[12px] mt-0.5">
+        <p className="text-tinta-3 text-[14px] mt-1.5">
           Lo que el agente sabe del negocio y cómo atiende. Los cambios se aplican desde el próximo mensaje.
         </p>
       </div>

@@ -59,17 +59,19 @@ export default function LlavesAcceso() {
   }
 
   return (
-    <div className="panel p-4">
-      <h2 className="font-semibold text-[12.5px] text-tinta">Llaves de acceso (API)</h2>
-      <p className="text-[12px] text-tinta-2 mt-0.5">
+    <div className="panel p-5">
+      <div className="cabecera-panel">
+      <h2 className="titulo-seccion">Llaves de acceso (API)</h2>
+      <p className="text-[12.5px] text-tinta-3 mt-1">
         Tu sistema usa una llave para pedirle a Cadabra que envíe mensajes:{" "}
         <code className="text-tinta">Authorization: Bearer cbr_…</code> contra <code className="text-tinta">{API_BASE}</code>.
         Una llave sirve para todos los números de tus clientes. Las de <b className="text-tinta">prueba</b> simulan los
         envíos sin mandar nada a WhatsApp.
       </p>
+      </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <input className="campo w-[220px]" placeholder="Nombre (ej. n8n producción)" value={nombre} maxLength={100}
+      <div className="flex flex-wrap items-center gap-2">
+        <input className="campo flex-1 min-w-[180px]" placeholder="Nombre (ej. n8n producción)" value={nombre} maxLength={100}
           onChange={(e) => setNombre(e.target.value)} />
         <select className="campo w-auto cursor-pointer" value={modo} onChange={(e) => setModo(e.target.value as "live" | "test")}>
           <option value="test">De prueba (cbr_test_)</option>
@@ -100,7 +102,7 @@ export default function LlavesAcceso() {
       {llaves === null ? (
         <p className="text-[12px] text-tinta-3 mt-3">Cargando…</p>
       ) : llaves.length > 0 && (
-        <table className="tabla mt-3">
+        <div className="overflow-x-auto mt-3"><table className="tabla">
           <thead><tr><th>Nombre</th><th>Llave</th><th>Tipo</th><th>Último uso</th><th></th></tr></thead>
           <tbody>
             {llaves.map((l) => (
@@ -113,7 +115,7 @@ export default function LlavesAcceso() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </div>
   );

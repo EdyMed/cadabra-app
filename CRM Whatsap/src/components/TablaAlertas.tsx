@@ -3,7 +3,7 @@ import type { AlertaLead } from "@/lib/metrics";
 const BADGE: Record<string, { bg: string; fg: string }> = {
   "Sin Respuesta": { bg: "var(--alerta-bg)", fg: "var(--alerta)" },
   "Requiere Vendedor": { bg: "var(--rojo-bg)", fg: "var(--rojo)" },
-  "Cotización Enviada": { bg: "var(--verde-claro)", fg: "var(--verde)" },
+  "Cotización Enviada": { bg: "var(--verde-claro)", fg: "var(--verde-texto)" },
   "Cliente Activo": { bg: "var(--exito-bg)", fg: "var(--exito)" },
   "Nuevo Lead": { bg: "var(--info-bg)", fg: "var(--info)" },
 };

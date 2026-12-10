@@ -7,7 +7,7 @@ export default function Proximamente({ titulo }: { titulo: string }) {
           className="grid place-items-center rounded-full mx-auto mb-4"
           style={{ width: 44, height: 44, background: "var(--verde-claro)" }}
         >
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="var(--verde)" strokeWidth="1.7" strokeLinecap="round">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="var(--verde-texto)" strokeWidth="1.7" strokeLinecap="round">
             <circle cx="12" cy="12" r="8.5" />
             <path d="M12 7.5V12l3 1.8" />
           </svg>

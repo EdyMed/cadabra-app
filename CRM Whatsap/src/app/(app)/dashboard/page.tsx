@@ -88,47 +88,47 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
   const totalSemana = actividad.reduce((s, a) => s + a.cantidad, 0);
   const promedioDiario = actividad.length ? Math.round(totalSemana / actividad.length) : 0;
   const maxLeads = Math.max(1, ...vendedores.map((v) => v.leads));
-  const navBtn = "px-2 py-1 rounded text-tinta-2 hover:text-tinta";
+  const navBtn = "w-8 h-8 grid place-items-center rounded-full text-tinta-2 hover:text-tinta";
 
   return (
-    <main className="px-5 py-5 max-w-[1400px] aparecer">
+    <main className="px-5 md:px-8 pt-2 pb-10 max-w-[1400px] aparecer">
       {/* Encabezado: saludo + selector de mes */}
-      <header className="flex items-center justify-between gap-4 flex-wrap mb-4">
+      <header className="flex items-end justify-between gap-4 flex-wrap mb-7">
         <div className="flex items-baseline gap-2.5">
           <h1 className="titulo-pagina">
             {saludo()}, {tenant.nombreEmpresa}
           </h1>
-          <span className="pildora" style={{ background: "var(--verde-claro)", color: "var(--verde)" }}>
+          <span className="pildora" style={{ background: "var(--verde-claro)", color: "var(--verde-texto)" }}>
             <span className="punto" style={{ background: "var(--verde)" }} />
             Agente en línea
           </span>
         </div>
         <div className="flex items-center gap-2 text-[12px]">
           {mes > primerMes ? (
-            <Link href={`/dashboard?mes=${mesAnterior(mes)}`} className={navBtn} style={{ background: "var(--card-3)" }} aria-label="Mes anterior">‹</Link>
+            <Link href={`/dashboard?mes=${mesAnterior(mes)}`} className={navBtn} style={{ background: "var(--card)" }} aria-label="Mes anterior">‹</Link>
           ) : (
-            <span className="px-2 py-1 text-tinta-3 opacity-40">‹</span>
+            <span className="w-8 h-8 grid place-items-center text-tinta-3 opacity-40">‹</span>
           )}
           <span className="font-semibold text-tinta min-w-[150px] text-center">
             {mesTxt}{esMesActual ? " (en curso)" : ""}
           </span>
           {!esMesActual ? (
-            <Link href={`/dashboard?mes=${mesSiguiente(mes)}`} className={navBtn} style={{ background: "var(--card-3)" }} aria-label="Mes siguiente">›</Link>
+            <Link href={`/dashboard?mes=${mesSiguiente(mes)}`} className={navBtn} style={{ background: "var(--card)" }} aria-label="Mes siguiente">›</Link>
           ) : (
-            <span className="px-2 py-1 text-tinta-3 opacity-40">›</span>
+            <span className="w-8 h-8 grid place-items-center text-tinta-3 opacity-40">›</span>
           )}
-          <Link href={`/informe?mes=${mes}`} className="ml-2 px-2.5 py-1 rounded font-medium" style={{ background: "var(--verde-claro)", color: "var(--verde)" }}>
+          <Link href={`/informe?mes=${mes}`} className="ml-2 btn-primario">
             Ver informe
           </Link>
         </div>
       </header>
 
       {/* Estado de hoy: foto actual del CRM (no depende del mes elegido) */}
-      <div className="flex items-baseline gap-2.5 mb-2.5">
-        <h2 className="text-[13px] font-semibold text-tinta">Estado de hoy</h2>
+      <div className="flex items-baseline gap-2.5 mb-3">
+        <h2 className="text-[19px] font-normal text-tinta tracking-[-0.015em]">Estado de hoy</h2>
         <span className="text-tinta-3 text-[12px]">Cómo está tu CRM en este momento</span>
       </div>
-      <section className="panel">
+      <section>
         <div className="grid grilla-kpi" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))" }}>
           <KpiTile
             label="Oportunidades activas"
@@ -156,8 +156,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
       </section>
 
       {/* Resumen del mes: lo que hizo el agente (sigue al selector de mes) */}
-      <div className="flex items-baseline gap-2.5 mt-6 mb-2.5">
-        <h2 className="text-[13px] font-semibold text-tinta">Resumen de {mesTxt.toLowerCase()}</h2>
+      <div className="flex items-baseline gap-2.5 mt-9 mb-3">
+        <h2 className="text-[19px] font-normal text-tinta tracking-[-0.015em]">Resumen de {mesTxt.toLowerCase()}</h2>
         <span className="text-tinta-3 text-[12px]">Lo que tu agente hizo por tu negocio</span>
       </div>
       {valor ? (
@@ -168,7 +168,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
 
 
       {/* Consumo del plan del mes elegido — visible en los 3 planes */}
-      <div className="mt-3">
+      <div className="mt-4">
         {developer ? (
           <Panel title="Tu plan Developer" sub={`Mensajes enviados por número en ${mesTxt.toLowerCase()}`}>
             <PlanDeveloper lineas={lineasDev} uso={usoDev} cuenta={cuentaDev} compacto />
@@ -183,7 +183,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
       {dashboardCompleto && (
         <>
           {/* Actividad + Embudo */}
-          <div className="grid gap-3 mt-3" style={{ gridTemplateColumns: "minmax(0,1.55fr) minmax(0,1fr)" }}>
+          <div className="grid gap-4 mt-4" style={{ gridTemplateColumns: "minmax(0,1.55fr) minmax(0,1fr)" }}>
             <Panel title="Actividad" sub="Leads captados en los últimos 7 días">
               <ActividadChart data={actividad} />
               <div className="flex items-center gap-5 mt-2.5 pt-2.5 divisor">
@@ -208,7 +208,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
             </Panel>
           </div>
 
-          <div className="grid gap-3 mt-3" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)" }}>
+          <div className="grid gap-4 mt-4" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)" }}>
             <Panel title="Quién atiende" sub={`Reparto del trabajo en ${mesTxt.toLowerCase()}`}>
               <Eficiencia resueltas={valor?.resueltas_ia ?? 0} derivadas={valor?.con_humano ?? 0} total={valor?.conversaciones ?? 0} />
             </Panel>
@@ -224,7 +224,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
                         <span className="text-[12px] text-tinta font-medium truncate w-[92px] flex-shrink-0">
                           {v.vendedor}
                         </span>
-                        <span className="barra flex-1" style={{ height: 5 }}>
+                        <span className="barra flex-1" style={{ height: 8 }}>
                           <span style={{ width: `${Math.round((v.leads / maxLeads) * 100)}%` }} />
                         </span>
                         <span className="text-[11.5px] tnum font-semibold text-tinta w-7 text-right flex-shrink-0">
@@ -241,8 +241,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
           </div>
 
           {/* ¿Qué requiere atención hoy? */}
-          <div className="flex items-center gap-2.5 mt-6 mb-2.5">
-            <h2 className="text-[13px] font-semibold text-tinta">Requiere tu atención</h2>
+          <div className="flex items-center gap-2.5 mt-9 mb-3">
+            <h2 className="text-[19px] font-normal text-tinta tracking-[-0.015em]">Requiere tu atención</h2>
             {pendientes > 0 && (
               <span className="pildora" style={{ background: "var(--alerta-bg)", color: "var(--alerta)" }}>
                 {pendientes}
@@ -250,13 +250,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
             )}
           </div>
 
-          <div className="mb-3">
+          <div className="mb-4">
             <Panel title="Sin respuesta o esperando vendedor" sub="Contactos que necesitan acción ahora">
               <TablaAlertas rows={atencion} mostrarEstado vacio="No tienes contactos pendientes." />
             </Panel>
           </div>
 
-          <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
+          <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
             <Panel title="Cotizaciones sin cierre" sub="Enviadas y sin avance">
               <TablaAlertas rows={cotizaciones} vacio="No tienes cotizaciones abiertas." />
             </Panel>

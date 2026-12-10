@@ -310,7 +310,7 @@ export default function PanelConversaciones({
           >
             <span
               className="grid place-items-center rounded-[6px] text-[10.5px] font-semibold flex-shrink-0"
-              style={{ width: 28, height: 28, background: "var(--verde-claro)", color: "var(--verde)" }}
+              style={{ width: 28, height: 28, background: "var(--verde-claro)", color: "var(--verde-texto)" }}
               aria-hidden
             >
               {iniciales(actual.nombre_negocio?.trim() || actual.nombre?.trim() || actual.phone_number)}
@@ -335,7 +335,7 @@ export default function PanelConversaciones({
                 border: "1px solid transparent",
                 ...(botApagado
                   ? { background: "var(--alerta-bg)", color: "var(--alerta)" }
-                  : { background: "var(--verde-claro)", color: "var(--verde)" }),
+                  : { background: "var(--verde-claro)", color: "var(--verde-texto)" }),
               }}
             >
               <span
@@ -383,7 +383,7 @@ export default function PanelConversaciones({
                   <p className="whitespace-pre-wrap text-tinta leading-[1.5]">{m.content}</p>
                   <p
                     className="text-[10px] mt-1 tnum"
-                    style={{ color: delCliente ? "var(--tinta-3)" : "var(--verde)" }}
+                    style={{ color: delCliente ? "var(--tinta-3)" : "var(--verde-texto)" }}
                   >
                     {delCliente ? "" : m.role === "vendedor" ? "Tu equipo · " : `${asistente} · `}
                     {formatHora(m.created_at)}

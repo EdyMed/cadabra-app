@@ -35,10 +35,10 @@ export default async function ConfiguracionPage() {
     : [[], null];
 
   return (
-    <main className="px-5 py-5 max-w-[1400px] aparecer">
+    <main className="px-5 md:px-8 pt-2 pb-10 max-w-[1400px] aparecer">
       <div className="mb-4">
         <h1 className="titulo-pagina">Configuración</h1>
-        <p className="text-tinta-2 text-[12px] mt-0.5">Ajustes de {tenant.nombreEmpresa}.</p>
+        <p className="text-tinta-3 text-[14px] mt-1.5">Ajustes de {tenant.nombreEmpresa}.</p>
       </div>
       <div className="flex flex-col gap-4">
         <DatosEmpresa
@@ -50,10 +50,10 @@ export default async function ConfiguracionPage() {
           <ConectarWhatsapp cuenta={cuentaWhatsapp} lineaActiva={lineaActiva} nombreEmpresa={tenant.nombreEmpresa} />
         ) : (
           <div className="panel p-4">
-            <h2 className="font-semibold text-[12.5px] text-tinta">WhatsApp</h2>
+            <h2 className="titulo-seccion">WhatsApp</h2>
             <p className="text-[12px] text-tinta-2 mt-0.5">
               Los números de tus clientes se conectan en{" "}
-              <Link href="/desarrolladores" className="underline" style={{ color: "var(--verde)" }}>Desarrolladores</Link>,
+              <Link href="/desarrolladores" className="underline" style={{ color: "var(--verde-texto)" }}>Desarrolladores</Link>,
               uno por cliente. Puedes conectarlos tú o mandarle a tu cliente un enlace de invitación.
             </p>
           </div>

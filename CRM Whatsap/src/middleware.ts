@@ -26,9 +26,14 @@ export async function middleware(request: NextRequest) {
     }
   );
 
+  // getSession() lee la sesión de la cookie (solo va a Supabase si el token venció y
+  // hay que renovarlo). Antes era getUser(): un viaje a Supabase (EE. UU.) en CADA
+  // clic, antes incluso de empezar a armar la página. Aquí solo se decide si mandar
+  // a /login; la validación real del usuario la hace getTenant() en el servidor.
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session ? true : null;
 
   const path = request.nextUrl.pathname;
   // /registro: alta pública del plan Developer (prueba gratis). /conectar/[token]: invitación para que el cliente de un developer conecte su WhatsApp (sin cuenta en el panel).

@@ -108,15 +108,20 @@ export default function PanelDesarrolladores({
 
   return (
     <div className="flex flex-col gap-4">
+    <div className="grid gap-4 items-start xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    {/* Arriba: sumar un número (izquierda) y las llaves de la API (derecha) */}
+    <div className="flex flex-col gap-4 min-w-0">
       {/* Sumar un número */}
-      <div className="panel p-4">
-        <h2 className="font-semibold text-[12.5px] text-tinta">Conectar el WhatsApp de un cliente</h2>
-        <p className="text-[12px] text-tinta-2 mt-0.5">
+      <div className="panel p-5">
+        <div className="cabecera-panel">
+        <h2 className="titulo-seccion">Conectar el WhatsApp de un cliente</h2>
+        <p className="text-[12.5px] text-tinta-3 mt-1">
           Escribe el nombre de tu cliente. Puedes conectar tú su número (necesitas entrar con el Facebook del dueño)
           o crear un enlace para que él lo conecte desde su celular o computador. Puede ser un número nuevo o el que ya
           usa en la app WhatsApp Business, que sigue funcionando.
         </p>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <input
             className="campo w-[260px]"
             placeholder="Nombre del cliente (ej. Panadería Juanita)"
@@ -160,22 +165,21 @@ export default function PanelDesarrolladores({
         )}
       </div>
 
-      {/* Webhook de la cuenta: todos los clientes van a la misma dirección, salvo los que tengan una propia */}
-      <div className="panel p-4">
-        <h2 className="font-semibold text-[12.5px] text-tinta">Tu sistema (webhook de la cuenta)</h2>
-        <p className="text-[11.5px] text-tinta-3 mt-1 mb-2">
-          Una sola dirección para todos tus clientes: cada aviso trae el número y el cliente al que corresponde.
-        </p>
-        <WebhookLinea nombres={Object.fromEntries(lineas.map((l) => [l.phoneNumberId, l.nombreCliente]))} />
-      </div>
+    </div>
+
+    {/* Columna lateral: llaves de acceso */}
+    <div className="flex flex-col gap-4 min-w-0">
+      <LlavesAcceso />
+    </div>
+    </div>
 
       {/* Números conectados */}
-      <div className="panel p-4">
-        <h2 className="font-semibold text-[12.5px] text-tinta">Números de tus clientes ({lineas.length})</h2>
+      <div className="panel p-5">
+        <div className="cabecera-panel"><h2 className="titulo-seccion">Números de tus clientes ({lineas.length})</h2></div>
         {lineas.length === 0 ? (
-          <p className="text-[12px] text-tinta-3 mt-2">Aún no conectas ningún número.</p>
+          <p className="text-[12.5px] text-tinta-3">Aún no conectas ningún número.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto">
+          <div className="overflow-x-auto">
             <table className="tabla">
               <thead>
                 <tr><th>Cliente</th><th>Número</th><th>Tipo</th><th>Conectó</th><th>Desde</th><th>Estado</th><th></th></tr>
@@ -240,9 +244,9 @@ export default function PanelDesarrolladores({
 
       {/* Invitaciones pendientes */}
       {invitaciones.length > 0 && (
-        <div className="panel p-4">
-          <h2 className="font-semibold text-[12.5px] text-tinta">Invitaciones pendientes</h2>
-          <table className="tabla mt-3">
+        <div className="panel p-5">
+          <div className="cabecera-panel"><h2 className="titulo-seccion">Invitaciones pendientes</h2></div>
+          <div className="overflow-x-auto"><table className="tabla">
             <thead><tr><th>Cliente</th><th>Creada</th><th>Vence</th><th></th></tr></thead>
             <tbody>
               {invitaciones.map((i) => (
@@ -254,13 +258,21 @@ export default function PanelDesarrolladores({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
           <p className="text-[11.5px] text-tinta-3 mt-2">Por seguridad, el enlace solo se muestra al crearlo. Si lo perdiste, anula y crea otro.</p>
         </div>
       )}
 
-      {/* Llaves de acceso para su sistema */}
-      <LlavesAcceso />
+      {/* Webhook de la cuenta: todos los clientes van a la misma dirección, salvo los que tengan una propia */}
+      <div className="panel p-5">
+        <div className="cabecera-panel">
+        <h2 className="titulo-seccion">Tu sistema (webhook de la cuenta)</h2>
+        <p className="text-[12.5px] text-tinta-3 mt-1">
+          Una sola dirección para todos tus clientes: cada aviso trae el número y el cliente al que corresponde.
+        </p>
+        </div>
+        <WebhookLinea nombres={Object.fromEntries(lineas.map((l) => [l.phoneNumberId, l.nombreCliente]))} />
+      </div>
     </div>
   );
 }

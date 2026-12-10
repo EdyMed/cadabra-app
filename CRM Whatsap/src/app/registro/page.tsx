@@ -44,12 +44,12 @@ export default function RegistroPage() {
   }
 
   return (
-    <main className="min-h-screen grid place-items-center px-4 py-10" style={{ background: "var(--crema)" }}>
+    <main className="min-h-screen grid place-items-center px-4 py-10 tema-oscuro">
+      {/* Fondo y tarjeta oscuros como la landing (clase tema-oscuro); borde cyan en la tarjeta */}
+      <div className="w-full flex flex-col items-center gap-7">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`${BASE_PATH}/cadabra-logo.png`} alt="Cadabra" className="h-[34px] w-auto" />
       <div className="w-full max-w-[380px] aparecer panel p-7">
-        <div className="flex items-center mb-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${BASE_PATH}/cadabra-logo.png`} alt="Cadabra" className="h-[30px] w-auto" />
-        </div>
 
         {listo ? (
           <>
@@ -137,6 +137,7 @@ export default function RegistroPage() {
             </form>
           </>
         )}
+      </div>
       </div>
     </main>
   );

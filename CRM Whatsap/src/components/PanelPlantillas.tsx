@@ -8,8 +8,8 @@ const ESTADOS: Record<string, { label: string; color: string; bg: string }> = {
   APPROVED: { label: "Aprobada", color: "var(--exito)", bg: "var(--exito-bg)" },
   PENDING: { label: "En revisión", color: "var(--alerta)", bg: "var(--alerta-bg)" },
   REJECTED: { label: "Rechazada", color: "var(--rojo)", bg: "var(--rojo-bg)" },
-  PAUSED: { label: "Pausada", color: "var(--tinta-3)", bg: "rgba(255,255,255,.05)" },
-  DISABLED: { label: "Desactivada", color: "var(--tinta-3)", bg: "rgba(255,255,255,.05)" },
+  PAUSED: { label: "Pausada", color: "var(--tinta-3)", bg: "var(--card-3)" },
+  DISABLED: { label: "Desactivada", color: "var(--tinta-3)", bg: "var(--card-3)" },
 };
 
 const CATEGORIAS: Record<string, string> = { UTILITY: "Utilidad", MARKETING: "Marketing", AUTHENTICATION: "Autenticación" };
@@ -162,7 +162,7 @@ export default function PanelPlantillas({ lineas }: { lineas?: LineaCliente[] } 
       {/* Formulario */}
       <form onSubmit={crear} className="panel p-4 flex flex-col gap-3.5">
         <div>
-          <h2 className="font-semibold text-[12.5px] text-tinta">Nueva plantilla</h2>
+          <h2 className="titulo-seccion">Nueva plantilla</h2>
           <p className="text-[12px] text-tinta-3 mt-0.5">WhatsApp la revisa antes de que puedas usarla, normalmente en minutos.</p>
         </div>
 
@@ -271,7 +271,7 @@ export default function PanelPlantillas({ lineas }: { lineas?: LineaCliente[] } 
       <div className="panel p-4">
         <div className="flex items-center justify-between gap-3 mb-3">
           <div>
-            <h2 className="font-semibold text-[12.5px] text-tinta">Tus plantillas</h2>
+            <h2 className="titulo-seccion">Tus plantillas</h2>
             <p className="text-[12px] text-tinta-3 mt-0.5">Estado sincronizado con WhatsApp.</p>
           </div>
           <button onClick={cargar} disabled={actualizando} className="btn-secundario">
@@ -298,7 +298,7 @@ export default function PanelPlantillas({ lineas }: { lineas?: LineaCliente[] } 
         {plantillas && plantillas.length > 0 && (
           <div className="flex flex-col gap-1.5">
             {plantillas.map((p) => {
-              const est = ESTADOS[p.status] ?? { label: p.status, color: "var(--tinta-3)", bg: "rgba(255,255,255,.05)" };
+              const est = ESTADOS[p.status] ?? { label: p.status, color: "var(--tinta-3)", bg: "var(--card-3)" };
               return (
                 <div key={p.id} className="px-3 py-2.5 rounded-[6px]" style={{ background: "var(--card-2)", border: "1px solid var(--linea)" }}>
                   <div className="flex items-center gap-2 flex-wrap">

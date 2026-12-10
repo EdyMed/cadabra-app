@@ -65,7 +65,7 @@ export default async function InformePage({ searchParams }: { searchParams: { me
   const generado = new Date().toLocaleDateString("es-CL", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Santiago" });
 
   return (
-    <main className="px-5 py-5 max-w-[900px] mx-auto aparecer">
+    <main className="px-5 md:px-8 pt-2 pb-10 max-w-[900px] mx-auto aparecer">
       {/* Barra de acciones (no se imprime) */}
       <div className="no-print flex items-center justify-between gap-3 flex-wrap mb-4">
         <Link href={`/dashboard?mes=${mes}`} className="text-[12px] text-tinta-2 hover:text-tinta">← Volver al dashboard</Link>

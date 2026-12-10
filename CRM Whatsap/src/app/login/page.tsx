@@ -28,12 +28,12 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen grid place-items-center px-4" style={{ background: "var(--crema)" }}>
+    <main className="min-h-screen grid place-items-center px-4 tema-oscuro">
+      {/* Fondo y tarjeta oscuros como la landing (clase tema-oscuro); borde cyan en la tarjeta */}
+      <div className="w-full flex flex-col items-center gap-7">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`${BASE_PATH}/cadabra-logo.png`} alt="Cadabra" className="h-[34px] w-auto" />
       <div className="w-full max-w-[320px] aparecer panel p-7">
-        <div className="flex items-center mb-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${BASE_PATH}/cadabra-logo.png`} alt="Cadabra" className="h-[30px] w-auto" />
-        </div>
 
         <h1 className="titulo-pagina mb-1">Panel de negocio</h1>
         <p className="text-[12px] text-tinta-3 mb-6">Ingresa para ver los resultados de tu agente.</p>
@@ -85,6 +85,7 @@ export default function LoginPage() {
             </a>
           </p>
         </form>
+      </div>
       </div>
     </main>
   );

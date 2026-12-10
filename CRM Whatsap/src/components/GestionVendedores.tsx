@@ -86,13 +86,13 @@ export default function GestionVendedores({
   return (
     <div className="panel p-4">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="font-semibold text-[12.5px] text-tinta">Vendedores</h2>
+        <h2 className="titulo-seccion">Vendedores</h2>
         {hayTope && (
           <span
             className="pildora tnum"
             style={{
               background: enTope ? "var(--alerta-bg)" : "var(--verde-claro)",
-              color: enTope ? "var(--alerta)" : "var(--verde)",
+              color: enTope ? "var(--alerta)" : "var(--verde-texto)",
             }}
           >
             {activos} de {tope} activos
@@ -108,7 +108,7 @@ export default function GestionVendedores({
           className="flex items-start gap-2 text-[11.5px] mb-3.5 px-3 py-2 rounded-[6px]"
           style={{
             background: "var(--alerta-bg)",
-            border: "1px solid rgba(198,162,74,.3)",
+            border: "1px solid var(--alerta-bg)",
             color: "var(--tinta-2)",
           }}
         >
@@ -172,8 +172,8 @@ export default function GestionVendedores({
               onClick={() => toggleActivo(v)}
               className="pildora transicion"
               style={{
-                background: v.activo ? "var(--verde-claro)" : "rgba(255,255,255,.05)",
-                color: v.activo ? "var(--verde)" : "var(--tinta-3)",
+                background: v.activo ? "var(--verde-claro)" : "var(--card-3)",
+                color: v.activo ? "var(--verde-texto)" : "var(--tinta-3)",
               }}
             >
               {v.activo ? "Activo" : "Inactivo"}

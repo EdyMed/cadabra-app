@@ -14,11 +14,11 @@ export default async function AdminPage() {
   const clientes = await listarClientes();
 
   return (
-    <main className="px-5 py-5 max-w-[1400px] aparecer">
+    <main className="px-5 md:px-8 pt-2 pb-10 max-w-[1400px] aparecer">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h1 className="titulo-pagina">Empresas</h1>
-          <p className="text-tinta-2 text-[12px] mt-0.5">Administra las empresas que usan Cadabra CRM.</p>
+          <p className="text-tinta-3 text-[14px] mt-1.5">Administra las empresas que usan Cadabra CRM.</p>
         </div>
         {/* La empresa del admin (Sofía) no aparece en la tabla de clientes */}
         <Link href={`/admin/agente/${tenant.empresa}`} className="btn-secundario whitespace-nowrap">

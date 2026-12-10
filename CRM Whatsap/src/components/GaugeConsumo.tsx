@@ -36,7 +36,7 @@ function arcoPath(pctDesde: number, pctHasta: number) {
 function estadoTexto(pct: number) {
   if (pct >= UMBRAL_CRITICO) return { texto: "Crítico", color: "var(--rojo)" };
   if (pct >= UMBRAL_ATENCION) return { texto: "Atención", color: "var(--alerta)" };
-  return { texto: "Sano", color: "var(--verde)" };
+  return { texto: "Sano", color: "var(--verde-texto)" };
 }
 
 export default function GaugeConsumo({ consumo }: { consumo: ConsumoPlan | null }) {

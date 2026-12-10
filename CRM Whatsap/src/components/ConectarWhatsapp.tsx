@@ -177,7 +177,7 @@ export default function ConectarWhatsapp({
     <div className="panel p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-semibold text-[12.5px] text-tinta">WhatsApp</h2>
+          <h2 className="titulo-seccion">WhatsApp</h2>
           <p className="text-[12px] text-tinta-2 mt-0.5">
             Conecta un número nuevo para tu agente, o el que ya usas en la app WhatsApp Business: escribe tu número
             y, si Meta lo reconoce, escaneas un QR desde la app. Sigues usando tu app y además atiende tu agente.

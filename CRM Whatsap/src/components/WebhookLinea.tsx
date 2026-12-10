@@ -140,7 +140,7 @@ export default function WebhookLinea({ linea, nombres }: { linea?: string; nombr
             <div className="eyebrow">Últimas entregas a tu sistema</div>
             <button className="text-[11.5px] text-tinta-3 hover:underline" onClick={cargarEntregas}>Actualizar</button>
           </div>
-          <table className="tabla mt-1">
+          <div className="overflow-x-auto"><table className="tabla mt-1">
             <thead><tr><th>Hora</th>{!linea && <th>Cliente</th>}<th>Evento</th><th>Intento</th><th>Resultado</th><th>Detalle</th></tr></thead>
             <tbody>
               {entregas.map((e) => (
@@ -160,7 +160,7 @@ export default function WebhookLinea({ linea, nombres }: { linea?: string; nombr
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       )}
     </div>

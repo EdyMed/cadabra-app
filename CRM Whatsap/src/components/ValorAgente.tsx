@@ -59,7 +59,7 @@ export default function ValorAgente({
   const vsPrev = (x: number | null) => (x == null ? (esMesActual ? "este mes" : "en el mes") : "vs. mes anterior");
 
   return (
-    <section className="panel">
+    <section>
       {/* 8 indicadores del mes en 2 filas de 4. Sin overflow-hidden: recortaría los tooltips. */}
       <div className="grid grilla-kpi" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))" }}>
         <KpiTile

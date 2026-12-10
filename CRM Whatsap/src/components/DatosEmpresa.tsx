@@ -42,7 +42,7 @@ export default function DatosEmpresa({
     <div className="grid gap-3" style={{ gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr)" }}>
       {/* Datos de la empresa */}
       <div className="panel p-4">
-        <h2 className="font-semibold text-[12.5px] text-tinta">Datos de la empresa</h2>
+        <h2 className="titulo-seccion">Datos de la empresa</h2>
         <p className="text-[12px] text-tinta-3 mt-0.5 mb-3.5">Nombre visible en el panel y en tus reportes.</p>
 
         {editando ? (
@@ -77,7 +77,7 @@ export default function DatosEmpresa({
             <button
               onClick={() => setEditando(true)}
               className="text-[12px] font-semibold transicion hover:opacity-70"
-              style={{ color: "var(--verde)" }}
+              style={{ color: "var(--verde-texto)" }}
             >
               Editar
             </button>
@@ -97,12 +97,12 @@ export default function DatosEmpresa({
       {/* Plan */}
       {planDeveloper ? (
         <div className="panel p-4">
-          <h2 className="font-semibold text-[12.5px] text-tinta mb-3.5">Tu plan</h2>
+          <h2 className="titulo-seccion mb-3.5">Tu plan</h2>
           {planDeveloper}
         </div>
       ) : (
       <div className="panel p-4">
-        <h2 className="font-semibold text-[12.5px] text-tinta">Tu plan</h2>
+        <h2 className="titulo-seccion">Tu plan</h2>
         <p className="text-[12px] text-tinta-3 mt-0.5 mb-3.5">Mensajes enviados este mes.</p>
 
         {consumo ? (

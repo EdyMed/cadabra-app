@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { puedeVer, type Modulo } from "@/lib/plan";
 import { BASE_PATH } from "@/lib/api";
@@ -23,11 +24,11 @@ function Icono({ tipo }: { tipo: string }) {
   return (
     <svg
       viewBox="0 0 20 20"
-      width="15"
-      height="15"
+      width="17"
+      height="17"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="1.6"
       strokeLinecap="round"
       strokeLinejoin="round"
       className="flex-shrink-0"
@@ -66,6 +67,11 @@ export default function Sidebar({
   plan?: string | null;
 }) {
   const pathname = usePathname();
+  // Al hacer clic, el ítem se marca al instante, sin esperar a que el servidor
+  // responda: el cambio de página se siente inmediato aunque los datos tarden.
+  const [pendiente, setPendiente] = useState<string | null>(null);
+  useEffect(() => setPendiente(null), [pathname]);
+  const actual = pendiente ?? pathname;
   const tenant = { isAdmin: isAdmin ?? false, plan: plan ?? null };
   const visible = (items: Item[]) => items.filter((i) => !i.modulo || puedeVer(tenant, i.modulo));
 
@@ -80,42 +86,38 @@ export default function Sidebar({
 
   return (
     <aside
-      className="w-[196px] flex-shrink-0 flex flex-col gap-6 px-2.5 py-4 min-h-screen border-r"
-      style={{ background: "var(--sidebar-bg)", borderColor: "var(--linea)" }}
+      className="w-[224px] flex-shrink-0 flex flex-col gap-7 px-3 py-6 min-h-screen"
+      style={{ background: "var(--sidebar-bg)", color: "#e8edf2" }}
     >
-      <div className="flex items-center px-2.5 pt-1">
+      <div className="flex items-center px-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${BASE_PATH}/cadabra-logo.png`} alt="Cadabra" className="h-[26px] w-auto" />
+        <img src={`${BASE_PATH}/cadabra-logo.png`} alt="Cadabra" className="h-[28px] w-auto" />
       </div>
 
-      <nav className="flex flex-col gap-5">
+      <nav className="flex flex-col gap-6">
         {grupos.map((grupo) => (
           <div key={grupo.titulo}>
-            <div className="eyebrow px-2.5 mb-1.5" style={{ fontSize: 9.5 }}>
+            <div className="px-3.5 mb-2 text-[10.5px] font-semibold uppercase tracking-[.08em]" style={{ color: "#8a929c" }}>
               {grupo.titulo}
             </div>
-            <div className="flex flex-col gap-px">
+            <div className="flex flex-col gap-0.5">
               {grupo.items.map((item) => {
-                const activo = pathname === item.href;
+                const activo = actual === item.href;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
+                    onClick={() => { if (item.href !== pathname) setPendiente(item.href); }}
                     aria-current={activo ? "page" : undefined}
-                    className="relative flex items-center gap-2.5 pl-2.5 pr-2 py-[7px] rounded-[6px] text-[12.5px] transicion"
+                    className="flex items-center gap-3 px-3.5 py-[9px] rounded-full text-[13.5px] transicion hover:bg-[#12161c] hover:text-white"
                     style={{
-                      background: activo ? "var(--card-2)" : undefined,
-                      color: activo ? "var(--tinta)" : "var(--tinta-2)",
-                      fontWeight: activo ? 600 : 500,
+                      background: activo ? "#151a21" : undefined,
+                      boxShadow: activo ? "inset 0 0 0 1px rgba(66, 214, 208, .28)" : undefined,
+                      color: activo ? "#ffffff" : "#b4bcc6",
+                      fontWeight: activo ? 500 : 400,
                     }}
                   >
-                    {activo && (
-                      <span
-                        className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-[14px] rounded-r"
-                        style={{ background: "var(--verde)" }}
-                      />
-                    )}
-                    <span style={{ color: activo ? "var(--verde)" : "var(--tinta-3)" }}>
+                    <span style={{ color: activo ? "var(--verde)" : "#8a929c" }}>
                       <Icono tipo={item.icono} />
                     </span>
                     {item.label}

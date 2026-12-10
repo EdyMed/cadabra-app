@@ -139,7 +139,7 @@ export default function PanelAdminClientes({ clientesIniciales }: { clientesInic
                     className="pildora"
                     style={{
                       background: c.activo ? "var(--verde-claro)" : "var(--rojo-bg)",
-                      color: c.activo ? "var(--verde)" : "var(--rojo)",
+                      color: c.activo ? "var(--verde-texto)" : "var(--rojo)",
                     }}
                   >
                     {c.activo ? "Activo" : "Suspendido"}
@@ -149,14 +149,14 @@ export default function PanelAdminClientes({ clientesIniciales }: { clientesInic
                   <button
                     onClick={() => setEditarAgente(c)}
                     className="text-[12.5px] font-semibold transicion hover:opacity-70"
-                    style={{ color: "var(--verde)" }}
+                    style={{ color: "var(--verde-texto)" }}
                   >
                     Configurar
                   </button>
                   <Link
                     href={`/admin/agente/${c.empresa}`}
                     className="text-[12.5px] font-semibold transicion hover:opacity-70 ml-3"
-                    style={{ color: "var(--verde)" }}
+                    style={{ color: "var(--verde-texto)" }}
                   >
                     Ficha
                   </Link>
@@ -165,7 +165,7 @@ export default function PanelAdminClientes({ clientesIniciales }: { clientesInic
                   <button
                     onClick={() => actualizarCliente(c.empresa, { activo: !c.activo })}
                     className="text-[12.5px] font-semibold transicion hover:opacity-70"
-                    style={{ color: c.activo ? "var(--rojo)" : "var(--verde)" }}
+                    style={{ color: c.activo ? "var(--rojo)" : "var(--verde-texto)" }}
                   >
                     {c.activo ? "Suspender" : "Reactivar"}
                   </button>
@@ -211,13 +211,13 @@ function EstadoPrueba({ c, onCambiar }: { c: ClienteAdmin; onCambiar: (prueba: b
   const color =
     cuenta.estado === "prueba" ? { background: "var(--alerta-bg)", color: "var(--tinta-2)" }
     : cuenta.estado === "vencida" ? { background: "var(--rojo-bg)", color: "var(--rojo)" }
-    : { background: "var(--verde-claro)", color: "var(--verde)" };
+    : { background: "var(--verde-claro)", color: "var(--verde-texto)" };
   return (
     <div className="mt-1.5 flex flex-col items-start gap-1">
       <span className="pildora text-[11px]" style={color}>{etiqueta}</span>
       <div className="flex gap-2 text-[11px]">
         {cuenta.estado !== "activa" && (
-          <button className="underline" style={{ color: "var(--verde)" }}
+          <button className="underline" style={{ color: "var(--verde-texto)" }}
             onClick={() => confirm(`¿Activar el plan pagado de ${c.nombreEmpresa}? Quita el plazo y el tope de 1 número.`) && onCambiar(false)}>
             Activar plan
           </button>
@@ -546,7 +546,7 @@ function ModalAgente({ cliente, onClose }: { cliente: ClienteAdmin; onClose: () 
           </p>
         )}
         {guardado && (
-          <p className="text-[13px] mt-3" style={{ color: "var(--verde)" }}>
+          <p className="text-[13px] mt-3" style={{ color: "var(--verde-texto)" }}>
             Guardado correctamente.
           </p>
         )}

@@ -34,7 +34,7 @@ const config: Config = {
         body: ["var(--font-inter)", "Instrument Sans", "system-ui", "sans-serif"],
       },
       borderRadius: {
-        card: "8px",
+        card: "16px",
       },
       boxShadow: {
         card: "var(--shadow)",

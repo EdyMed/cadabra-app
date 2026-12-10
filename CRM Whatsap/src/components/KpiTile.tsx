@@ -48,7 +48,7 @@ export default function KpiTile({
   variacion?: number | null;
   ayuda?: string;
 }) {
-  const color = alerta ? "var(--alerta)" : destacado ? "var(--verde)" : "var(--tinta)";
+  const color = alerta ? "var(--alerta)" : destacado ? "var(--verde-texto)" : "var(--tinta)";
   const subeOBaja = variacion != null && variacion !== 0;
   const colorVar = variacion == null || variacion === 0
     ? "var(--tinta-3)"
@@ -57,28 +57,28 @@ export default function KpiTile({
     : "var(--rojo)";
 
   return (
-    <div className="px-4 py-3.5">
+    <div className="px-6 py-5">
       {/* El tooltip va en el contenedor, no en el <span> del título: `truncate`
           aplica overflow:hidden y recortaría el pseudo-elemento. */}
-      <div className="flex items-center gap-2 mb-2.5 tip" data-tip={ayuda ?? label} tabIndex={0}>
+      <div className="flex items-center gap-2.5 mb-3 tip" data-tip={ayuda ?? label} tabIndex={0}>
         {icono && (
           <span
-            className="grid place-items-center rounded-[5px] flex-shrink-0"
-            style={{ width: 22, height: 22, background: "var(--card-3)", color }}
+            className="grid place-items-center rounded-full flex-shrink-0"
+            style={{ width: 28, height: 28, background: "var(--card-3)", color }}
           >
             <Icono tipo={icono} />
           </span>
         )}
-        <span className="eyebrow truncate">{label}</span>
+        <span className="text-[13px] text-tinta-3 truncate">{label}</span>
       </div>
 
       <div className="cifra" style={{ color }}>
         {value}
       </div>
 
-      <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+      <div className="mt-2.5 flex items-center gap-2 flex-wrap">
         {variacion != null && (
-          <span className="text-[12px] font-semibold tnum" style={{ color: colorVar }}>
+          <span className="pildora tnum" style={{ color: colorVar, background: variacion == null || variacion === 0 ? "var(--card-3)" : variacion > 0 ? "var(--exito-bg)" : "var(--rojo-bg)" }}>
             {subeOBaja ? (variacion > 0 ? "▲" : "▼") : ""} {Math.abs(variacion)}%
           </span>
         )}

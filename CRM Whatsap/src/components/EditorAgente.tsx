@@ -32,7 +32,7 @@ function Campo({ label, ayuda, children }: { label: string; ayuda?: string; chil
 }
 
 function Pildora({ ok, texto }: { ok: boolean | null; texto: string }) {
-  const c = ok === null ? { bg: "rgba(255,255,255,.05)", fg: "var(--tinta-3)" } : ok ? { bg: "var(--exito-bg)", fg: "var(--exito)" } : { bg: "var(--alerta-bg)", fg: "var(--alerta)" };
+  const c = ok === null ? { bg: "var(--card-3)", fg: "var(--tinta-3)" } : ok ? { bg: "var(--exito-bg)", fg: "var(--exito)" } : { bg: "var(--alerta-bg)", fg: "var(--alerta)" };
   return <span className="pildora" style={{ background: c.bg, color: c.fg }}>{texto}</span>;
 }
 
@@ -263,7 +263,7 @@ export default function EditorAgente({
                 const on = (ag.dias ?? []).includes(i);
                 return (
                   <button key={d} type="button" className="pildora transicion"
-                    style={{ background: on ? "var(--verde-claro)" : "rgba(255,255,255,.05)", color: on ? "var(--verde)" : "var(--tinta-3)" }}
+                    style={{ background: on ? "var(--verde-claro)" : "var(--card-3)", color: on ? "var(--verde-texto)" : "var(--tinta-3)" }}
                     onClick={() => set("agenda", { dias: on ? (ag.dias ?? []).filter((x) => x !== i) : [...(ag.dias ?? []), i].sort() })}>{d}</button>
                 );
               })}
